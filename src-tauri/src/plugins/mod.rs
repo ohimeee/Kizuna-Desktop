@@ -15,6 +15,10 @@ pub use engine::Call;
 pub const DEFAULT_INDEX_URL: &str =
     "https://raw.githubusercontent.com/ohimeee/Kizuna/main/novel-sources/index.json";
 
+/// Kizuna's JS manga sources (kind "manga"). Kept apart from the novel index, which the Android
+/// app also reads and which must stay novel-only.
+pub const MANGA_INDEX_URL: &str = "https://raw.githubusercontent.com/ohimeee/Kizuna-iOS/main/manga-sources/index.json";
+
 // ---- DTOs (same shapes and defaults as Android's JsNovelSource) -------------------------
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -47,6 +51,17 @@ struct MetadataDto {
     filters: Vec<FilterDef>,
     #[serde(default)]
     icon_url: Option<String>,
+    /// "novel" (default) or "manga": a manga plugin's chapters are image pages (`pageList`).
+    #[serde(default = "default_kind")]
+    kind: String,
+    /// Headers for this source's images (covers, manga pages), e.g. a User-Agent its image host
+    /// insists on. Referer defaults to the base URL.
+    #[serde(default)]
+    image_headers: std::collections::HashMap<String, String>,
+}
+
+fn default_kind() -> String {
+    "novel".into()
 }
 
 fn default_version() -> String {
@@ -72,6 +87,10 @@ pub struct SourceInfo {
     pub filters: Vec<FilterDef>,
     pub icon_url: Option<String>,
     pub file: String,
+    /// "novel" or "manga".
+    pub kind: String,
+    #[serde(skip)]
+    pub image_headers: std::collections::HashMap<String, String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -139,6 +158,16 @@ pub struct IndexEntry {
     pub file_url: String,
     #[serde(default)]
     pub icon_url: Option<String>,
+    /// "novel" or "manga": which Browse list it belongs in (the manga index sets "manga").
+    #[serde(default = "novel_kind")]
+    pub kind: String,
+    /// 18+ source (adult or mixed content): hidden in Browse unless "Show 18+" is on.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub nsfw: bool,
+}
+
+fn novel_kind() -> String {
+    "novel".into()
 }
 
 // ---- ids ---------------------------------------------------------------------------------
@@ -171,6 +200,8 @@ pub fn load_info(path: &Path) -> Result<SourceInfo> {
         filters: meta.filters,
         icon_url: meta.icon_url,
         file,
+        kind: if meta.kind == "manga" { "manga".into() } else { "novel".into() },
+        image_headers: meta.image_headers,
     })
 }
 
@@ -218,6 +249,37 @@ pub fn chapters(path: &Path, url: &str) -> Result<Vec<ChapterItem>> {
 
 pub fn content(path: &Path, url: &str) -> Result<String> {
     run(path, &Call::Content(url.to_string()))
+}
+
+/// One image of a manga chapter, as a manga plugin's `pageList(chapterUrl)` returns it: either
+/// a URL string or `{ url, headers }`.
+#[derive(Debug, Clone)]
+pub struct PageItem {
+    pub url: String,
+    pub headers: std::collections::HashMap<String, String>,
+}
+
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum PageDto {
+    Url(String),
+    Full {
+        url: String,
+        #[serde(default)]
+        headers: std::collections::HashMap<String, String>,
+    },
+}
+
+/// A manga chapter's images, in reading order.
+pub fn pages(path: &Path, url: &str) -> Result<Vec<PageItem>> {
+    let list: Vec<PageDto> = parse("pageList", &run(path, &Call::Pages(url.to_string()))?)?;
+    Ok(list
+        .into_iter()
+        .map(|p| match p {
+            PageDto::Url(url) => PageItem { url, headers: Default::default() },
+            PageDto::Full { url, headers } => PageItem { url, headers },
+        })
+        .collect())
 }
 
 // ---- installed plugin store --------------------------------------------------------------
@@ -302,5 +364,33 @@ mod tests {
         assert!(a > 0);
         assert_eq!(a, generate_id("RoyalRoad", "en"));
         assert_ne!(a, generate_id("royalroad", "es"));
+    }
+
+    /// Live check of a hosted JS manga plugin (Comizy) through the real engine and HTTP client:
+    /// `cargo test --lib manga_plugin_live -- --ignored` (needs the network).
+    #[test]
+    #[ignore]
+    fn manga_plugin_live() {
+        let path = std::env::temp_dir().join("kizuna-comizy.js");
+        http::HTTP
+            .download("https://raw.githubusercontent.com/ohimeee/Kizuna-iOS/main/manga-sources/comizy.js", &path)
+            .unwrap();
+        let info = load_info(&path).unwrap();
+        assert_eq!(info.kind, "manga");
+        let page = popular(&path, 1).unwrap();
+        assert!(!page.novels.is_empty());
+        let (title, list) = page
+            .novels
+            .iter()
+            .take(8)
+            .find_map(|n| chapters(&path, &n.url).ok().filter(|c| !c.is_empty()).map(|c| (n.title.clone(), c)))
+            .expect("no title with chapters");
+        let imgs = pages(&path, &list[0].url).unwrap();
+        println!("{title}: {} chapters, {} pages, first {}", list.len(), imgs.len(), imgs[0].url);
+        assert!(!imgs.is_empty());
+        let out = std::env::temp_dir().join("kizuna-manga-page");
+        let headers = [("Referer".to_string(), format!("{}/", info.base_url))].into_iter().collect();
+        http::HTTP.download_with(&imgs[0].url, &headers, &out).unwrap();
+        assert!(std::fs::metadata(&out).unwrap().len() > 10_000);
     }
 }

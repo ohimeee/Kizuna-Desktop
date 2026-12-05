@@ -68,7 +68,19 @@ pub async fn sources_installed(state: Shared<'_>) -> CmdResult<Vec<InstalledSour
 
 #[tauri::command]
 pub async fn sources_index(state: Shared<'_>, url: Option<String>) -> CmdResult<Vec<IndexEntry>> {
-    blocking(&state, move |_| plugins::fetch_index(url.as_deref().unwrap_or(plugins::DEFAULT_INDEX_URL))).await
+    blocking(&state, move |_| match url {
+        Some(u) => plugins::fetch_index(&u),
+        // The default listing: novel sources, then the JS manga sources (if that index is
+        // reachable; a missing manga index never hides the novel ones).
+        None => {
+            let mut all = plugins::fetch_index(plugins::DEFAULT_INDEX_URL)?;
+            if let Ok(manga) = plugins::fetch_index(plugins::MANGA_INDEX_URL) {
+                all.extend(manga.into_iter().map(|e| IndexEntry { kind: "manga".into(), ..e }));
+            }
+            Ok(all)
+        }
+    })
+    .await
 }
 
 #[tauri::command]
@@ -111,6 +123,8 @@ pub enum BrowseQuery {
 pub async fn source_browse(state: Shared<'_>, source_id: String, query: BrowseQuery, page: i32) -> CmdResult<BrowsePage> {
     blocking(&state, move |s| {
         let path = s.plugins.path_for(&source_id)?;
+        // A JS manga plugin lists manga: saved as such so they open in the manga reader.
+        let kind = plugins::load_info(&path).map(|i| i.kind).unwrap_or_else(|_| "novel".into());
         let result: NovelPage = match &query {
             BrowseQuery::Popular => plugins::popular(&path, page)?,
             BrowseQuery::Latest => plugins::latest(&path, page)?,
@@ -122,7 +136,7 @@ pub async fn source_browse(state: Shared<'_>, source_id: String, query: BrowseQu
         let favorites = s.db.favorites_among(&source_id, &urls)?;
         let mut novels = Vec::with_capacity(result.novels.len());
         for n in result.novels {
-            let id = s.db.upsert_listed_novel(&source_id, &n.url, &n.title, n.cover.as_deref())?;
+            let id = s.db.upsert_listed(&source_id, &n.url, &n.title, n.cover.as_deref(), &kind)?;
             novels.push(BrowseItem { id, favorite: favorites.contains(&n.url), title: n.title, url: n.url, cover: n.cover });
         }
         Ok(BrowsePage { novels, has_next_page: result.has_next_page })
@@ -145,21 +159,24 @@ pub struct NovelView {
     source_name: Option<String>,
 }
 
+/// The source is an installed JS plugin (novel or manga), not a Mihon extension.
+fn is_js_source(s: &AppState, source_id: &str) -> bool {
+    s.plugins.path_for(source_id).is_ok()
+}
+
 fn manga_source_name(s: &AppState, source_id: &str) -> Option<String> {
     s.db.settings().ok()?.get(MANGA_SOURCE_CACHE)?.get(source_id)?.get("name")?.as_str().map(str::to_string)
 }
 
 fn novel_view(s: &AppState, id: i64) -> anyhow::Result<NovelView> {
     let novel = s.db.novel(id)?;
-    let source = if novel.kind == "manga" {
-        None
-    } else {
-        s.plugins.path_for(&novel.source_id).ok().and_then(|p| plugins::load_info(&p).ok())
-    };
-    let source_name = if novel.kind == "manga" {
-        manga_source_name(s, &novel.source_id)
-    } else {
-        source.as_ref().map(|i| i.name.clone())
+    // A JS plugin (novel or manga) gives its info, which also carries the baseUrl that a manga
+    // plugin's stored site paths resolve against; Mihon sources only have a cached name.
+    let source = s.plugins.path_for(&novel.source_id).ok().and_then(|p| plugins::load_info(&p).ok());
+    let source_name = match &source {
+        Some(i) => Some(i.name.clone()),
+        None if novel.kind == "manga" => manga_source_name(s, &novel.source_id),
+        None => None,
     };
     Ok(NovelView {
         chapters: s.db.chapters(id)?,
@@ -181,7 +198,7 @@ pub async fn novel_get(state: Shared<'_>, id: i64) -> CmdResult<NovelView> {
 pub async fn novel_refresh(state: Shared<'_>, id: i64, details: bool, chapters: bool) -> CmdResult<NovelView> {
     blocking(&state, move |s| {
         let novel = s.db.novel(id)?;
-        if novel.kind == "manga" {
+        if novel.kind == "manga" && !is_js_source(s, &novel.source_id) {
             manga_refresh(s, &novel, details, chapters)?;
             return novel_view(s, id);
         }
@@ -345,7 +362,7 @@ pub async fn library_update(state: Shared<'_>) -> CmdResult<LibraryUpdateResult>
             // since a backup's cover URL may be long gone from the site (HTTP 410).
             let details = n.last_update == 0;
             let outcome = (|| -> anyhow::Result<usize> {
-                if n.kind == "manga" {
+                if n.kind == "manga" && !is_js_source(s, &n.source_id) {
                     return manga_refresh(s, &n, details, true);
                 }
                 let path = s.plugins.path_for(&n.source_id)?;
@@ -717,6 +734,13 @@ pub async fn manga_pages(state: Shared<'_>, chapter_id: i64) -> CmdResult<Vec<Ma
                     page_url: String::new(),
                     local: Some(format!("{}/{f}", chapter.id)),
                 })
+                .collect());
+        }
+        if let Ok(path) = s.plugins.path_for(&novel.source_id) {
+            return Ok(plugins::pages(&path, &chapter.url)?
+                .into_iter()
+                .enumerate()
+                .map(|(i, p)| MangaPageRef { index: i as i32, image: Some(p.url.clone()), page_url: p.url, local: None })
                 .collect());
         }
         let memo = s.db.chapter_memo(chapter_id)?;

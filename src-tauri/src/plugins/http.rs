@@ -84,9 +84,39 @@ impl HttpClient {
     pub fn download(&self, url: &str, out: &std::path::Path) -> Result<()> {
         let mut response = self.client.get(url).send().map_err(friendly_error)?;
         anyhow::ensure!(response.status().is_success(), "HTTP {} for {url}", response.status().as_u16());
-        let tmp = out.with_extension("part");
+        // Unique per call: the same cover can be asked for twice at once.
+        static N: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let tmp = out.with_extension(format!("part{}", N.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
         let mut file = std::fs::File::create(&tmp)?;
-        response.copy_to(&mut file)?;
+        if let Err(e) = response.copy_to(&mut file) {
+            drop(file);
+            let _ = std::fs::remove_file(&tmp);
+            return Err(e.into());
+        }
+        drop(file);
+        std::fs::rename(&tmp, out)?;
+        Ok(())
+    }
+
+    /// Downloads an image for a JS manga source, with the plugin's headers (e.g. Referer).
+    pub fn download_with(&self, url: &str, headers: &HashMap<String, String>, out: &std::path::Path) -> Result<()> {
+        let mut map = HeaderMap::new();
+        for (k, v) in headers {
+            if let (Ok(k), Ok(v)) = (HeaderName::from_bytes(k.as_bytes()), HeaderValue::from_str(v)) {
+                map.insert(k, v);
+            }
+        }
+        let mut response = self.client.get(url).headers(map).send().map_err(friendly_error)?;
+        anyhow::ensure!(response.status().is_success(), "HTTP {} for {url}", response.status().as_u16());
+        // Unique per call: the same cover can be asked for twice at once.
+        static N: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let tmp = out.with_extension(format!("part{}", N.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
+        let mut file = std::fs::File::create(&tmp)?;
+        if let Err(e) = response.copy_to(&mut file) {
+            drop(file);
+            let _ = std::fs::remove_file(&tmp);
+            return Err(e.into());
+        }
         drop(file);
         std::fs::rename(&tmp, out)?;
         Ok(())

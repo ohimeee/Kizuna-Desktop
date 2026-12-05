@@ -53,6 +53,8 @@ pub enum Call {
     Details(String),
     Chapters(String),
     Content(String),
+    /// Manga plugins: a chapter's image URLs.
+    Pages(String),
 }
 
 /// Evaluates the script and returns the raw JSON it passed to `Register(...)`.
@@ -74,6 +76,7 @@ pub fn invoke(script: &str, file_name: &str, call: &Call) -> Result<String> {
             Call::Details(url) => ("novelDetails", call_fn(&source, "novelDetails", (url.as_str(),))),
             Call::Chapters(url) => ("chapterList", call_fn(&source, "chapterList", (url.as_str(),))),
             Call::Content(url) => ("chapterContent", call_fn(&source, "chapterContent", (url.as_str(),))),
+            Call::Pages(url) => ("pageList", call_fn(&source, "pageList", (url.as_str(),))),
         };
         let value = result.catch(ctx).map_err(|e| anyhow!("{name}() failed: {e}"))?;
         to_text(ctx, value).map_err(|e| anyhow!("{name}() returned an unusable value: {e}"))

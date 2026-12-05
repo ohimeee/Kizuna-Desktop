@@ -75,7 +75,7 @@ pub fn run() {
             let state = ctx.app_handle().state::<Arc<AppState>>().inner().clone();
             let uri = request.uri().to_string();
             std::thread::spawn(move || {
-                responder.respond(manga::images::handle(&state.manga, &state.image_cache, &state.downloads, &state.db, &uri));
+                responder.respond(manga::images::handle(&state.manga, &state.plugins, &state.image_cache, &state.downloads, &state.db, &uri));
             });
         })
         .invoke_handler(tauri::generate_handler![

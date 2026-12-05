@@ -1,11 +1,9 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import { goto } from "$app/navigation";
-  import { api, errorText, type IndexEntry } from "$lib/api";
   import Icon from "$lib/components/Icon.svelte";
   import SourceIcon from "$lib/components/SourceIcon.svelte";
-  import { toast } from "$lib/components/Toasts.svelte";
-  import { sources } from "$lib/sources.svelte";
+  import { newer, sources } from "$lib/sources.svelte";
   import MangaBrowse from "$lib/components/MangaBrowse.svelte";
   import { page } from "$app/state";
 
@@ -14,77 +12,20 @@
   let tab = $state<"sources" | "extensions">("sources");
   let filter = $state("");
 
-  let index = $state<IndexEntry[] | null>(null);
-  let indexError = $state<string | null>(null);
-  let busy = $state<Record<string, boolean>>({});
-
   onMount(() => {
     sources.refresh();
   });
 
   $effect(() => {
-    if (tab === "extensions" && index === null && indexError === null) loadIndex();
+    if (kind === "novels" && tab === "extensions") untrack(() => sources.loadIndex());
   });
 
-  async function loadIndex() {
-    indexError = null;
-    try {
-      index = await api.sourcesIndex();
-    } catch (e) {
-      indexError = errorText(e);
-    }
-  }
-
-  const installedVersion = (pluginId: string) => sources.valid.find((s) => s.pluginId === pluginId)?.version;
-
-  /** Semver-ish compare: is `a` newer than `b`? */
-  function newer(a: string, b: string): boolean {
-    const pa = a.split(".").map(Number), pb = b.split(".").map(Number);
-    for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
-      const d = (pa[i] ?? 0) - (pb[i] ?? 0);
-      if (d) return d > 0;
-    }
-    return false;
-  }
-
-  async function install(entry: IndexEntry) {
-    busy[entry.id] = true;
-    try {
-      const info = await api.sourceInstall(entry);
-      await sources.refresh();
-      toast(`Installed ${info.name} ${info.version}`);
-    } catch (e) {
-      toast(`Couldn't install ${entry.name}: ${errorText(e)}`, undefined, 8000);
-    } finally {
-      busy[entry.id] = false;
-    }
-  }
-
-  async function uninstall(pluginId: string, name: string) {
-    const src = sources.valid.find((s) => s.pluginId === pluginId);
-    if (!src) return;
-    busy[pluginId] = true;
-    try {
-      await api.sourceUninstall(src.id);
-      await sources.refresh();
-      toast(`Removed ${name}`);
-    } catch (e) {
-      toast(errorText(e));
-    } finally {
-      busy[pluginId] = false;
-    }
-  }
-
+  // Novels here; JS manga sources are listed under Manga, next to the Mihon extensions.
   const q = $derived(filter.trim().toLowerCase());
-  const shownSources = $derived(sources.valid.filter((s) => !q || s.name.toLowerCase().includes(q)));
-  const shownIndex = $derived((index ?? []).filter((e) => !q || e.name.toLowerCase().includes(q)));
+  const shownSources = $derived(sources.ofKind("novel").filter((s) => !q || s.name.toLowerCase().includes(q)));
+  const shownIndex = $derived(sources.indexOfKind("novel").filter((e) => !q || e.name.toLowerCase().includes(q)));
   const broken = $derived(sources.installed.filter((s) => s.error));
-  const updates = $derived(
-    (index ?? []).filter((e) => {
-      const v = installedVersion(e.id);
-      return v !== undefined && newer(e.version, v);
-    }),
-  );
+  const updates = $derived(sources.updates("novel"));
 </script>
 
 <div class="screen">
@@ -110,7 +51,7 @@
 
   <div class="scroll">
     {#if tab === "sources"}
-      {#if sources.loaded && sources.valid.length === 0}
+      {#if sources.loaded && sources.ofKind("novel").length === 0}
         <div class="empty">
           <div class="face">(・o・;)</div>
           <div class="body-large">No sources installed</div>
@@ -151,18 +92,18 @@
           {/each}
         </ul>
       {/if}
-    {:else if indexError}
+    {:else if sources.indexError}
       <div class="empty">
         <div class="face">(╥﹏╥)</div>
-        <div>Couldn't load the source list: {indexError}</div>
-        <button class="btn tonal" onclick={loadIndex}><Icon name="refresh" size={18} />Retry</button>
+        <div>Couldn't load the source list: {sources.indexError}</div>
+        <button class="btn tonal" onclick={() => sources.loadIndex(true)}><Icon name="refresh" size={18} />Retry</button>
       </div>
-    {:else if index === null}
+    {:else if sources.index === null}
       <div class="empty"><div class="spinner"></div></div>
     {:else}
       <ul class="list">
         {#each shownIndex as e (e.id)}
-          {@const v = installedVersion(e.id)}
+          {@const v = sources.installedVersion(e.id)}
           {@const hasUpdate = v !== undefined && newer(e.version, v)}
           <li class="row">
             <SourceIcon url={e.iconUrl} />
@@ -172,13 +113,13 @@
                 {e.lang.toUpperCase()} · {v ? (hasUpdate ? `${v} → ${e.version}` : v) : e.version}
               </div>
             </div>
-            {#if busy[e.id]}
+            {#if sources.busy[e.id]}
               <div class="spinner small"></div>
             {:else if v === undefined}
-              <button class="btn tonal" onclick={() => install(e)}><Icon name="download" size={18} />Install</button>
+              <button class="btn tonal" onclick={() => sources.install(e)}><Icon name="download" size={18} />Install</button>
             {:else}
-              {#if hasUpdate}<button class="btn" onclick={() => install(e)}>Update</button>{/if}
-              <button class="icon-btn" title="Uninstall" onclick={() => uninstall(e.id, e.name)}><Icon name="delete" /></button>
+              {#if hasUpdate}<button class="btn" onclick={() => sources.install(e)}>Update</button>{/if}
+              <button class="icon-btn" title="Uninstall" onclick={() => sources.uninstall(e.id, e.name)}><Icon name="delete" /></button>
             {/if}
           </li>
         {/each}

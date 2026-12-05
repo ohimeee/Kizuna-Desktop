@@ -26,6 +26,9 @@ use crate::plugins;
 
 const PAUSE_BETWEEN_CHAPTERS: Duration = Duration::from_millis(400);
 const PAUSE_BETWEEN_PAGES: Duration = Duration::from_millis(150);
+/// A page that fails is tried this many more times (a flaky connection, a busy image host).
+const PAGE_RETRIES: u32 = 2;
+const PAGE_RETRY_WAIT: Duration = Duration::from_millis(1500);
 /// Folder and file name length limit, so paths stay well under Windows' 260 characters.
 const MAX_NAME: usize = 80;
 
@@ -402,10 +405,28 @@ fn fetch_and_save(state: &AppState, item: &QueueItem, progress: &dyn Fn(usize, u
     Ok(())
 }
 
-/// Saves every page of a manga chapter through the extension host (each source's own headers).
+/// Where a manga page's image comes from.
+enum PageSource {
+    /// A JS manga plugin: the page URL is the image URL, plus the page's own headers.
+    Plugin(plugins::PageItem),
+    /// A Mihon extension: an image URL, or a reader page to resolve through the extension host.
+    Host { image: Option<String>, page: String },
+}
+
+/// Saves every page of a manga chapter: JS plugins fetch directly (with the plugin's Referer and
+/// image headers, as the reader does), Mihon extensions through the extension host.
 fn save_manga_chapter(state: &AppState, novel: &Novel, chapter: &Chapter, progress: &dyn Fn(usize, usize)) -> Result<()> {
-    let memo = state.db.chapter_memo(chapter.id)?;
-    let pages = crate::manga::pages(&state.manga, &novel.source_id, &chapter.url, &memo)?;
+    let plugin = state.plugins.path_for(&novel.source_id).ok();
+    let pages: Vec<PageSource> = match &plugin {
+        Some(path) => plugins::pages(path, &chapter.url)?.into_iter().map(PageSource::Plugin).collect(),
+        None => {
+            let memo = state.db.chapter_memo(chapter.id)?;
+            crate::manga::pages(&state.manga, &novel.source_id, &chapter.url, &memo)?
+                .into_iter()
+                .map(|p| PageSource::Host { image: p.image_url.filter(|u| !u.is_empty()), page: p.url })
+                .collect()
+        }
+    };
     anyhow::ensure!(!pages.is_empty(), "the source returned no pages");
     let rel = state.downloads.target(&state.db, novel, chapter, None)?;
     let out = state.downloads.dir().join(&rel);
@@ -414,13 +435,31 @@ fn save_manga_chapter(state: &AppState, novel: &Novel, chapter: &Chapter, progre
     std::fs::create_dir_all(&tmp)?;
     progress(0, pages.len());
     for (i, p) in pages.iter().enumerate() {
-        let url = match p.image_url.as_deref().filter(|u| !u.is_empty()) {
-            Some(u) => u.to_string(),
-            None => crate::manga::image_url(&state.manga, &novel.source_id, &p.url)?,
-        };
         let raw = tmp.join(format!("{i:03}.img"));
-        crate::manga::image(&state.manga, &novel.source_id, &url, &raw)
-            .with_context(|| format!("page {} of {}", i + 1, pages.len()))?;
+        let fetch = || -> Result<()> {
+            match p {
+                PageSource::Plugin(item) => {
+                    let path = plugin.as_deref().expect("plugin pages come from a plugin");
+                    crate::manga::images::plugin_image(path, &item.url, &item.headers, &raw)
+                }
+                PageSource::Host { image, page } => {
+                    let url = match image {
+                        Some(u) => u.clone(),
+                        None => crate::manga::image_url(&state.manga, &novel.source_id, page)?,
+                    };
+                    crate::manga::image(&state.manga, &novel.source_id, &url, &raw).map(|_| ())
+                }
+            }
+        };
+        let mut saved = fetch();
+        for _ in 0..PAGE_RETRIES {
+            if saved.is_ok() {
+                break;
+            }
+            std::thread::sleep(PAGE_RETRY_WAIT);
+            saved = fetch();
+        }
+        saved.with_context(|| format!("page {} of {}", i + 1, pages.len()))?;
         let ext = crate::manga::images::extension(&std::fs::read(&raw)?);
         std::fs::rename(&raw, tmp.join(format!("{i:03}.{ext}")))?;
         progress(i + 1, pages.len());

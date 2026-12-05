@@ -1,6 +1,8 @@
 <script lang="ts">
-  // Browse → Manga: Sources (installed extension sources) and Extensions (repos, install/update).
-  import { onMount } from "svelte";
+  // Browse → Manga: Sources (installed manga sources) and Extensions (install/update). Two kinds
+  // of source live here: Kizuna's own JS manga sources (from Kizuna's manga index, run by the app
+  // itself, no engine needed) and Mihon extensions (community repos, run by the manga engine).
+  import { onMount, untrack } from "svelte";
   import { goto } from "$app/navigation";
   import { errorText } from "$lib/api";
   import Icon from "$lib/components/Icon.svelte";
@@ -8,6 +10,7 @@
   import { toast } from "$lib/components/Toasts.svelte";
   import { mangaApi, newerVersion, type CachedSource, type InstalledExtension, type MangaEngineStatus, type RepoExtension } from "$lib/manga";
   import { settings } from "$lib/settings.svelte";
+  import { newer, sources as jsSources } from "$lib/sources.svelte";
   import { isSameRepo, repoCandidates } from "$lib/repoLink";
   import { openUrl } from "@tauri-apps/plugin-opener";
 
@@ -30,6 +33,10 @@
 
   $effect(() => {
     if (tab === "extensions" && status?.installed && installed === null && !loading) loadExtensions();
+  });
+  // The JS manga index (also gives the updates badge, so it's loaded on the Sources tab too).
+  $effect(() => {
+    untrack(() => jsSources.loadIndex());
   });
 
   async function loadExtensions() {
@@ -128,12 +135,33 @@
   }
 
   const q = $derived(filter.trim().toLowerCase());
+  const byName = (a: { name: string; lang: string }, b: { name: string; lang: string }) =>
+    a.name.localeCompare(b.name, undefined, { sensitivity: "base", numeric: true }) || a.lang.localeCompare(b.lang);
+  /** Every installed manga source, JS plugins and Mihon extension sources together, A-Z. */
   const sources = $derived(
-    Object.entries(cached)
-      .map(([id, s]) => ({ id, ...s }))
+    [
+      ...jsSources.ofKind("manga").map((s) => ({
+        href: `/browse/${s.id}`, name: s.name, lang: s.lang, icon: s.iconUrl, supportsLatest: s.supportsLatest,
+      })),
+      ...Object.entries(cached).map(([id, s]) => ({
+        href: `/browse/manga/${id}`, name: s.name, lang: s.lang, supportsLatest: s.supportsLatest,
+        icon: s.baseUrl ? `https://www.google.com/s2/favicons?sz=64&domain=${new URL(s.baseUrl).hostname}` : null,
+      })),
+    ]
       .filter((s) => !q || s.name.toLowerCase().includes(q))
-      .sort((a, b) => a.name.localeCompare(b.name) || a.lang.localeCompare(b.lang)),
+      .sort(byName),
   );
+  const engineOff = $derived(!!status && !status.installed);
+
+  // Kizuna's JS manga sources. 18+ ones follow "Show 18+", but stay listed once installed so
+  // they can still be updated or removed.
+  const jsIndex = $derived(
+    jsSources
+      .indexOfKind("manga")
+      .filter((e) => (!q || e.name.toLowerCase().includes(q)) && (settings.values.mangaShowNsfw || !e.nsfw || jsSources.installedVersion(e.id) !== undefined))
+      .sort(byName),
+  );
+  const jsUpdates = $derived(jsSources.updates("manga"));
   const installedByPkg = $derived(new Map((installed ?? []).map((e) => [e.pkgName, e])));
   const shownAvailable = $derived(
     (available ?? [])
@@ -147,45 +175,39 @@
       return i && newerVersion(e.version, i.versionName);
     }),
   );
+  const updateCount = $derived(updates.length + jsUpdates.length);
   const cleanName = (n: string) => n.replace(/^Tachiyomi:\s*/, "");
 </script>
 
 <div class="tabs">
   <button class:on={tab === "sources"} onclick={() => (tab = "sources")}>Sources</button>
   <button class:on={tab === "extensions"} onclick={() => (tab = "extensions")}>
-    Extensions {#if updates.length}<span class="badge">{updates.length}</span>{/if}
+    Extensions {#if updateCount}<span class="badge">{updateCount}</span>{/if}
   </button>
 </div>
 
 <div class="scroll">
-  {#if status && !status.installed}
-    <div class="empty">
-      <div class="face">(・o・)</div>
-      <div class="body-large">The manga add-on isn't installed</div>
-      <div class="body-small">Manga uses Mihon extensions, which need the manga engine. Turn it on in More → Manga.</div>
-      <a class="btn tonal" href="/more">Open More</a>
-    </div>
-  {:else if tab === "sources"}
+  {#if tab === "sources"}
     {#if sources.length === 0}
       <div class="empty">
         <div class="face">(・o・;)</div>
         <div class="body-large">No manga sources yet</div>
-        <button class="btn tonal" onclick={() => (tab = "extensions")}><Icon name="extension" size={18} />Get extensions</button>
+        <button class="btn tonal" onclick={() => (tab = "extensions")}><Icon name="extension" size={18} />Get sources</button>
       </div>
     {:else}
       <ul class="list">
-        {#each sources as s (s.id)}
+        {#each sources as s (s.href)}
           <li>
-            <a class="row" href="/browse/manga/{s.id}">
-              <SourceIcon url={s.baseUrl ? `https://www.google.com/s2/favicons?sz=64&domain=${new URL(s.baseUrl).hostname}` : null} />
+            <a class="row" href={s.href}>
+              <SourceIcon url={s.icon} />
               <div class="text">
                 <div class="body-large">{s.name}</div>
                 <div class="body-small muted">{s.lang.toUpperCase()}</div>
               </div>
               <div class="actions">
-                <button class="btn text" onclick={(e) => { e.preventDefault(); e.stopPropagation(); goto(`/browse/manga/${s.id}?tab=popular`); }}>Popular</button>
+                <button class="btn text" onclick={(e) => { e.preventDefault(); e.stopPropagation(); goto(`${s.href}?tab=popular`); }}>Popular</button>
                 {#if s.supportsLatest}
-                  <button class="btn text" onclick={(e) => { e.preventDefault(); e.stopPropagation(); goto(`/browse/manga/${s.id}?tab=latest`); }}>Latest</button>
+                  <button class="btn text" onclick={(e) => { e.preventDefault(); e.stopPropagation(); goto(`${s.href}?tab=latest`); }}>Latest</button>
                 {/if}
               </div>
             </a>
@@ -194,6 +216,48 @@
       </ul>
     {/if}
   {:else}
+    <h2 class="section label-large">
+      Kizuna sources
+      <label class="nsfw-toggle body-small"><input type="checkbox" checked={settings.values.mangaShowNsfw}
+        onchange={(ev) => settings.set("mangaShowNsfw", (ev.target as HTMLInputElement).checked)} /> Show 18+</label>
+    </h2>
+    <p class="body-small muted pad">Made for Kizuna and run by the app itself: no repo or manga engine needed.</p>
+    {#if jsSources.indexError}
+      <p class="body-small err pad">Couldn't load Kizuna's manga sources: {jsSources.indexError}
+        <button class="btn text small inline" onclick={() => jsSources.loadIndex(true)}>Retry</button></p>
+    {:else if jsSources.index === null}
+      <div class="empty small"><div class="spinner"></div></div>
+    {:else}
+      <ul class="list">
+        {#each jsIndex as e (e.id)}
+          {@const v = jsSources.installedVersion(e.id)}
+          {@const hasUpdate = v !== undefined && newer(e.version, v)}
+          <li class="row">
+            <SourceIcon url={e.iconUrl} />
+            <div class="text">
+              <div class="body-large">{e.name} {#if e.nsfw}<span class="nsfw label-small">18+</span>{/if}</div>
+              <div class="body-small muted">{e.lang.toUpperCase()} · {v ? (hasUpdate ? `${v} → ${e.version}` : v) : e.version}</div>
+            </div>
+            {#if jsSources.busy[e.id]}<div class="spinner tiny"></div>
+            {:else if v === undefined}
+              <button class="btn tonal" onclick={() => jsSources.install(e)}><Icon name="download" size={18} />Install</button>
+            {:else}
+              {#if hasUpdate}<button class="btn" onclick={() => jsSources.install(e)}>Update</button>{/if}
+              <button class="icon-btn" title="Uninstall" onclick={() => jsSources.uninstall(e.id, e.name)}><Icon name="delete" /></button>
+            {/if}
+          </li>
+        {/each}
+      </ul>
+    {/if}
+
+    <h2 class="section label-large">Mihon extensions</h2>
+    {#if engineOff}
+      <div class="engine-off">
+        <Icon name="info" size={18} />
+        <div class="body-small">Mihon extensions add many more sites from community repos. They need the manga engine, a one-time download: turn it on in More → Manga.</div>
+        <a class="btn tonal" href="/more">Open More</a>
+      </div>
+    {:else}
     <section class="repos">
       <div class="repos-head">
         <h2 class="label-large">Extension repos</h2>
@@ -276,6 +340,7 @@
         {/each}
       </ul>
     {/if}
+    {/if}
   {/if}
 </div>
 
@@ -320,5 +385,11 @@
   .nsfw { padding: 1px 6px; border-radius: 4px; background: var(--error-container); color: var(--on-error-container); vertical-align: 2px; }
   .pad { padding: 0 24px; }
   .empty.small { height: auto; padding: 24px; }
+  .engine-off { display: flex; align-items: center; gap: 12px; margin: 12px 24px 0; padding: 12px 16px; border-radius: var(--radius-m); background: var(--surface-container-low); color: var(--on-surface-variant); }
+  .engine-off :global(.icon) { flex: none; color: var(--primary); }
+  .engine-off .body-small { flex: 1; }
+  .engine-off .btn { flex: none; width: auto; }
+  .pad + .list { padding-top: 0; }
+  .btn.inline { margin-left: 4px; }
   .spinner.tiny { width: 24px; height: 24px; border-width: 3px; margin: 0 16px; }
 </style>

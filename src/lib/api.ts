@@ -15,6 +15,8 @@ export interface SourceInfo {
   filters: FilterDef[];
   iconUrl: string | null;
   file: string;
+  /** "manga": a JS manga plugin (chapters are image pages, `pageList`). */
+  kind: "novel" | "manga";
 }
 
 export type InstalledSource = Partial<SourceInfo> & { file: string; error: string | null };
@@ -26,6 +28,9 @@ export interface IndexEntry {
   version: string;
   fileUrl: string;
   iconUrl: string | null;
+  /** 18+ source: hidden unless "Show 18+" is on. */
+  nsfw?: boolean;
+  kind: "novel" | "manga";
 }
 
 export interface BrowseItem { id: number; title: string; url: string; cover: string | null; favorite: boolean }
@@ -167,7 +172,8 @@ export function errorText(e: unknown): string {
   // "popularNovels() failed: Error: Couldn't reach x: timed out\n    at popularNovels (x.js:1:2)"
   // → "Couldn't reach x: timed out". Plugin script errors keep their text.
   return raw
-    .replace(/^\w+\(\) failed: (?:Error: )?/, "")
+    // Rust may put its own context first ("chapters: chapterList() failed: ...").
+    .replace(/^(?:[\w ]+: )*?\w+\(\) failed: (?:Error: )?/, "")
     .replace(/\s+at [\s\S]*$/, "")
     .trim();
 }

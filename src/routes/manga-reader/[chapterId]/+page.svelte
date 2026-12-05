@@ -9,6 +9,7 @@
   import Icon from "$lib/components/Icon.svelte";
   import ChapterListPanel from "$lib/reader/ChapterListPanel.svelte";
   import { mangaApi, mangaPageImage, type MangaPageRef } from "$lib/manga";
+  import { webUrl } from "$lib/webUrl";
   import { progressPercent } from "$lib/reader/paragraphs";
   import { settings } from "$lib/settings.svelte";
   import { openUrl } from "@tauri-apps/plugin-opener";
@@ -28,6 +29,7 @@
   let sourceId = $state("");
   let pages = $state<MangaPageRef[]>([]);
   let loading = $state(true);
+  let baseUrl = $state<string | null>(null); // manga plugins store site paths
   let error = $state<string | null>(null);
   let failed = $state<Record<number, number>>({}); // page index → retry counter
 
@@ -64,6 +66,7 @@
         const view = await api.novelGet(ch.novelId);
         if (gen !== loadGen) return;
         chapters = view.chapters;
+        baseUrl = view.source?.baseUrl ?? null;
         title = view.novel.title;
         sourceId = view.novel.sourceId;
       }
@@ -335,7 +338,7 @@
         <div class="title-medium ellipsis">{chapter?.name ?? ""}</div>
         <div class="body-small muted ellipsis">{title}</div>
       </div>
-      {#if chapter}<button class="icon-btn" title="Open in browser" onclick={() => chapter && openUrl(chapter.url)}><Icon name="public" /></button>{/if}
+      {#if chapter}<button class="icon-btn" title="Open in browser" onclick={() => chapter && openUrl(webUrl(chapter.url, baseUrl))}><Icon name="public" /></button>{/if}
       <button class="icon-btn" title="Fullscreen (F11)" onclick={() => settings.set("fullscreen", !s.fullscreen)}><Icon name={s.fullscreen ? "fullscreen_exit" : "fullscreen"} /></button>
       <button class="icon-btn" title="Settings (S)" onclick={() => (showSettings = !showSettings)}><Icon name="tune" /></button>
     </header>
