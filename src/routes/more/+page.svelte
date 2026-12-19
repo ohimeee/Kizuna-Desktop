@@ -320,6 +320,38 @@
     ...(isAndroid ? ([["security", "lock", "Security and privacy", "App lock, secure screen, notifications"]] as [Section, string, string, string][]) : []),
   ];
   const section = $derived(page.url.searchParams.get("section") as Section | null);
+
+  /** Desktop's sidebar: the page's sections (id, icon, label), in page order. */
+  const SIDE: [string, string, string][] = [
+    ["stats", "query_stats", "Overview"],
+    ["appearance", "palette", "Appearance"],
+    ["library", "local_library", "Library"],
+    ["downloads", "download", "Downloads"],
+    ["browse", "explore", "Browse"],
+    ["data", "storage", "Data and storage"],
+    ["manga", "auto_stories", "Manga"],
+    ["about", "info", "About"],
+    ["help", "help", "Help & support"],
+  ];
+  let activeSide = $state("stats");
+  let scrollEl = $state<HTMLElement>();
+  function jumpTo(id: string) {
+    activeSide = id;
+    document.getElementById(`sec-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  // Marks the section at the top of the page while scrolling.
+  function onScroll() {
+    if (phone || !scrollEl) return;
+    const top = scrollEl.getBoundingClientRect().top + 80;
+    let current = SIDE[0][0];
+    for (const [id] of SIDE) {
+      const el = document.getElementById(`sec-${id}`);
+      if (el && el.getBoundingClientRect().top <= top) current = id;
+    }
+    // At the very bottom the last sections can't reach the top: mark the last one.
+    if (scrollEl.scrollTop + scrollEl.clientHeight >= scrollEl.scrollHeight - 4) current = SIDE[SIDE.length - 1][0];
+    activeSide = current;
+  }
   /** Whether a block of the wide page shows: always on desktop, only its section on phones. */
   const shows = (s: Section) => !phone || section === s;
   const queueText = $derived(
@@ -360,8 +392,18 @@
   {:else if !phone}
     <header class="top-bar"><h1>More</h1></header>
   {/if}
-  <div class="scroll">
-    <div class="content" class:phone>
+  <div class="scroll" bind:this={scrollEl} onscroll={onScroll}>
+    <div class="content" class:phone class:wide={!phone}>
+      {#if !phone}
+        <!-- Desktop: the sections of this one long page, kept in view; the current one is marked. -->
+        <nav class="side" aria-label="More sections">
+          {#each SIDE as [id, icon, label] (id)}
+            <button class="side-item" class:on={activeSide === id} onclick={() => jumpTo(id)}>
+              <Icon name={icon} size={20} /><span>{label}</span>
+            </button>
+          {/each}
+        </nav>
+      {/if}
       {#if phone && !section}
         <!-- Android's More: logo, toggles, then rows -->
         <div class="hero"><img src="/logo.png" alt="Kizuna" /></div>
@@ -413,7 +455,7 @@
         </label>
       </section>
 
-      <section>
+      <section id="sec-stats">
         <h2 class="label-large">Your stats</h2>
         <StatsSummary />
       </section>
@@ -430,7 +472,7 @@
       {/if}
 
       {#if shows("appearance")}
-      <section>
+      <section id="sec-appearance">
         {#if !phone}<h2 class="label-large">Appearance</h2>{/if}
         <h3 class="group label-medium">Theme</h3>
         <ThemePicker />
@@ -458,7 +500,7 @@
       {/if}
 
       {#if shows("library")}
-      <section>
+      <section id="sec-library">
         {#if !phone}<h2 class="label-large">Library</h2>{/if}
         <h3 class="group label-medium">Categories</h3>
         <a class="row link" href="/more/categories"><Icon name="label" /><span>Edit categories</span></a>
@@ -519,7 +561,7 @@
       {/if}
 
       {#if shows("downloads")}
-      <section>
+      <section id="sec-downloads">
         {#if !phone}<h2 class="label-large">Downloads</h2>{/if}
         <h3 class="group label-medium">Automatic downloads</h3>
         <label class="row link toggle">
@@ -601,7 +643,7 @@
       {/if}
 
       {#if shows("browse")}
-      <section>
+      <section id="sec-browse">
         {#if !phone}<h2 class="label-large">Browse</h2>{/if}
         <label class="row link toggle">
           <Icon name="visibility_off" />
@@ -616,7 +658,7 @@
       {/if}
 
       {#if shows("security") && isAndroid}
-      <section>
+      <section id="sec-security">
         {#if !phone}<h2 class="label-large">Security and privacy</h2>{/if}
         <h3 class="group label-medium">App lock</h3>
         <label class="row link toggle">
@@ -647,7 +689,7 @@
       {/if}
 
       {#if shows("data")}
-      <section>
+      <section id="sec-data">
         {#if !phone}<h2 class="label-large">Data and storage</h2>{/if}
         <h3 class="group label-medium">Backup and restore</h3>
         <button class="row link btn-row" disabled={backupCreate.creating} onclick={() => backupCreate.run()}>
@@ -707,7 +749,7 @@
       {/if}
 
       {#if !isMobile}
-      <section>
+      <section id="sec-manga">
         <h2 class="label-large">Manga</h2>
         <div class="row">
           <div class="engine-text">
@@ -754,7 +796,7 @@
       {/if}
 
       {#if shows("about")}
-      <section>
+      <section id="sec-about">
         <h2 class="label-large">About</h2>
         <div class="row"><span>{isAndroid ? "Kizuna for Android" : isMobile ? "Kizuna for iOS" : "Kizuna Desktop"}</span><span class="muted">{version}</span></div>
         <button class="row link btn-row" onclick={showWhatsNew}>
@@ -779,7 +821,7 @@
       {/if}
 
       {#if shows("help")}
-      <section>
+      <section id="sec-help">
         <h2 class="label-large">Help & support</h2>
         <button class="row link btn-row" onclick={() => openIssue("bug")}>
           <Icon name="bug_report" />
@@ -874,6 +916,24 @@
 
 <style>
   .content { padding: 0 24px 32px; }
+  /* Desktop: a sticky list of the sections on the left. */
+  .content.wide { display: grid; grid-template-columns: 200px minmax(0, 1fr); column-gap: 32px; align-items: start; }
+  .content.wide > :not(.side) { grid-column: 2; }
+  .side {
+    grid-column: 1; grid-row: 1 / span 40; position: sticky; top: 0;
+    display: flex; flex-direction: column; gap: 2px; padding-top: 16px;
+  }
+  .side-item {
+    display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 14px; border: none; border-radius: 20px;
+    background: none; color: var(--on-surface-variant); font: inherit; font-size: 14px; font-weight: 500; text-align: left; cursor: pointer;
+  }
+  .side-item:hover { background: var(--surface-container-high); color: var(--on-surface); }
+  .side-item.on { background: var(--secondary-container); color: var(--on-secondary-container); }
+  .content.wide section { scroll-margin-top: 8px; }
+  @media (max-width: 820px) {
+    .content.wide { display: block; }
+    .side { display: none; }
+  }
   section { margin-bottom: 24px; }
   h2 { color: var(--primary); margin: 16px 0 8px; }
   .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; }
