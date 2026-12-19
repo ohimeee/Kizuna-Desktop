@@ -4,6 +4,7 @@
 //!
 //! The access token comes from the platform: Android's Google sign-in, Desktop's browser sign-in.
 
+use std::collections::HashMap;
 use std::time::Duration;
 
 use anyhow::{anyhow, bail, Context, Result};
@@ -49,7 +50,14 @@ pub struct SyncOutcome {
 /// Reads the other devices' files that changed since last time, merges them in, and writes this
 /// device's file if its content changed.
 pub fn sync(db: &Db, store: &dyn Store) -> Result<SyncOutcome> {
+    sync_with(db, store, &HashMap::new()).map(|(out, _)| out)
+}
+
+/// `sync`, also sending `names` (this device's source names) along with the titles that use them.
+/// Returns the other devices' source names too.
+pub fn sync_with(db: &Db, store: &dyn Store, names: &HashMap<String, String>) -> Result<(SyncOutcome, HashMap<String, String>)> {
     let mut out = SyncOutcome::default();
+    let mut theirs = HashMap::new();
     let device = db.transaction(|tx| super::device_id(tx))?;
     let mine = format!("{PREFIX}{device}{SUFFIX}");
     let files = store.list()?;
@@ -61,6 +69,7 @@ pub fn sync(db: &Db, store: &dyn Store) -> Result<SyncOutcome> {
         }
         let bytes = store.download(&f.id).with_context(|| format!("downloading {}", f.name))?;
         let snapshot = decode(&bytes)?;
+        theirs.extend(snapshot.sources.iter().map(|(k, v)| (k.clone(), v.clone())));
         let merged = db.sync_merge(&snapshot)?;
         out.read += 1;
         out.merged.categories += merged.categories;
@@ -71,6 +80,11 @@ pub fn sync(db: &Db, store: &dyn Store) -> Result<SyncOutcome> {
     // Our own file, unless nothing in it changed since it was last written.
     let mut snapshot = db.sync_snapshot()?;
     snapshot.at = 0; // not part of "changed"
+    for t in &snapshot.titles {
+        if let Some(n) = names.get(&t.source_id).filter(|n| !n.is_empty()) {
+            snapshot.sources.insert(t.source_id.clone(), n.clone());
+        }
+    }
     let hash = format!("{:x}", md5::compute(serde_json::to_vec(&snapshot)?));
     let own = files.iter().find(|f| f.name == mine);
     if own.is_none() || meta(db, "uploaded")?.as_deref() != Some(hash.as_str()) {
@@ -86,7 +100,7 @@ pub fn sync(db: &Db, store: &dyn Store) -> Result<SyncOutcome> {
         out.uploaded = true;
     }
     set_meta(db, "last_sync", &crate::db::now_ms().to_string())?;
-    Ok(out)
+    Ok((out, theirs))
 }
 
 /// Forgets which files were read and what was written, so the next sync reads and writes everything

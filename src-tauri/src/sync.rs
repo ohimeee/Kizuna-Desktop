@@ -440,6 +440,10 @@ pub struct Snapshot {
     pub at: i64,
     pub categories: Vec<CategoryState>,
     pub titles: Vec<TitleState>,
+    /// Names of the titles' sources (id -> name), so a device without one can name it in Browse ->
+    /// "Sources to install". Filled in when the file is written.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub sources: std::collections::BTreeMap<String, String>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
@@ -591,6 +595,7 @@ pub fn snapshot(conn: &Connection) -> Result<Snapshot> {
         at: crate::db::now_ms(),
         categories,
         titles: titles.into_values().collect(),
+        sources: Default::default(),
     })
 }
 

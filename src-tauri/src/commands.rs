@@ -2258,7 +2258,7 @@ fn refile_novels(s: &AppState, index: &[IndexEntry]) -> anyhow::Result<()> {
 /// removed extensions).
 const SOURCE_NAMES_KEY: &str = "knownSourceNames";
 
-fn remember_source_names(s: &AppState, names: impl Iterator<Item = (String, String)>) -> anyhow::Result<()> {
+pub(crate) fn remember_source_names(s: &AppState, names: impl Iterator<Item = (String, String)>) -> anyhow::Result<()> {
     let mut known = s.db.settings()?.get(SOURCE_NAMES_KEY).and_then(|v| v.as_object()).cloned().unwrap_or_default();
     let before = known.clone();
     known.extend(names.filter(|(_, n)| !n.is_empty()).map(|(id, n)| (id, serde_json::Value::String(n))));
@@ -2269,7 +2269,7 @@ fn remember_source_names(s: &AppState, names: impl Iterator<Item = (String, Stri
 }
 
 /// `source_names`, plus the remembered names of sources that aren't installed.
-fn known_source_names(s: &AppState) -> anyhow::Result<std::collections::HashMap<String, String>> {
+pub(crate) fn known_source_names(s: &AppState) -> anyhow::Result<std::collections::HashMap<String, String>> {
     let mut names = source_names(s)?;
     if let Some(known) = s.db.settings()?.get(SOURCE_NAMES_KEY).and_then(|v| v.as_object()) {
         for (id, n) in known {

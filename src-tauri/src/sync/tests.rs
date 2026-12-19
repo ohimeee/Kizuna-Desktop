@@ -412,3 +412,19 @@ fn sync_now_through_a_shared_folder() {
     assert!(chapter(&phone, id, "c3").bookmark);
     assert!(drive::last_sync(&phone.db).unwrap().is_some());
 }
+
+#[test]
+fn source_names_travel_with_the_titles() {
+    let store = MemStore::default();
+    let phone = device("names-phone");
+    let pc = device("names-pc");
+    let id = title(&phone);
+    let _ = id;
+    let src = "src".to_string();
+    let names: std::collections::HashMap<String, String> =
+        [(src.clone(), "Royal Road".to_string()), ("unused".to_string(), "Not in the library".to_string())].into();
+    drive::sync_with(&phone.db, &store, &names).unwrap();
+    let (_, got) = drive::sync_with(&pc.db, &store, &Default::default()).unwrap();
+    assert_eq!(got.get(&src).map(String::as_str), Some("Royal Road"));
+    assert!(!got.contains_key("unused"), "only the sources the titles use");
+}

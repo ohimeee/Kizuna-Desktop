@@ -91,13 +91,25 @@ pub async fn sync_sign_out(state: Shared<'_>) -> Result<(), String> {
 fn run(app: &tauri::AppHandle, s: &AppState, token: String) -> Result<SyncOutcome> {
     let _one = RUNNING.lock().unwrap_or_else(|e| e.into_inner());
     let t = std::time::Instant::now();
-    let out = match drive::sync(&s.db, &Drive::new(&token)?) {
+    let names = crate::commands::known_source_names(s)?;
+    let out = match drive::sync_with(&s.db, &Drive::new(&token)?, &names) {
         // Google's cached token can be revoked or expired early: one more try with a fresh one.
         Err(e) if e.to_string() == drive::SIGNED_OUT => {
             let fresh = token_fn(app, s, false, Some(&token))?.ok_or_else(|| anyhow!(drive::SIGNED_OUT))?;
-            drive::sync(&s.db, &Drive::new(&fresh)?)
+            drive::sync_with(&s.db, &Drive::new(&fresh)?, &names)
         }
         other => other,
+    };
+    // Other devices' source names: Browse -> "Sources to install" names sources not installed here.
+    let out = match out {
+        Ok((o, theirs)) => {
+            let new = theirs.into_iter().filter(|(id, _)| !names.contains_key(id));
+            if let Err(e) = crate::commands::remember_source_names(s, new) {
+                crate::applog::write(crate::applog::Level::Warn, "sync", &format!("source names: {e:#}"));
+            }
+            Ok(o)
+        }
+        Err(e) => Err(e),
     };
     match &out {
         Ok(o) => crate::applog::write(
