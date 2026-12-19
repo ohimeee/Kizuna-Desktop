@@ -266,7 +266,8 @@
   // Desktop stand-in for the pull-down-past-the-top gesture: keep scrolling up at the top.
   let pullReset: ReturnType<typeof setTimeout> | undefined;
   function onWheel(e: WheelEvent) {
-    if (!scroller || !prev || e.deltaY >= 0 || scroller.scrollTop > 0) {
+    // While a chapter loads the page is empty and always at the top: no pull to the previous one.
+    if (!scroller || !prev || loading || e.deltaY >= 0 || scroller.scrollTop > 0) {
       if (pull) pull = 0;
       return;
     }

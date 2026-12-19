@@ -1,7 +1,7 @@
 // App + reader settings, persisted in the SQLite settings table. Defaults mirror the Android
 // app's preferences (NovelReaderPreferences.kt) so the reader feels the same out of the box.
 import { api } from "./api";
-import { isAndroid } from "./platform";
+import { isAndroid, isIOS } from "./platform";
 import type { TapInvert, TapLayout } from "./reader/tapZones";
 import { DEFAULT_CHAPTER_PREFS, type ChapterPrefs } from "./chapterPrefs";
 
@@ -101,7 +101,7 @@ export const defaults = {
   downloadAsCbz: isAndroid, // on by default like Mihon; downloads.rs has the same default
 
   /** Automatic backups (More -> Data): every N hours (0 = off), keeping the newest few. */
-  autoBackupHours: isAndroid ? 24 : 168, // android_bg.rs has the same default
+  autoBackupHours: isIOS ? 168 : 24, // daily on Android and desktop; android_bg.rs has the same default
   autoBackupKeep: 5,
   /** A count of unread updates on the Updates tab. */
   showUpdatesBadge: true,

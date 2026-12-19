@@ -14,7 +14,7 @@
   import { isSameRepo, repoCandidates } from "$lib/repoLink";
   import { openUrl } from "@tauri-apps/plugin-opener";
   import type { Snippet } from "svelte";
-  import { isAndroid } from "$lib/platform";
+  import { isAndroid, isIOS } from "$lib/platform";
   import { page } from "$app/state";
   import { untrack } from "svelte";
 
@@ -322,7 +322,7 @@
       <a class="btn tonal" href="/more">Open More</a>
     </div>
   {:else if tab === "sources"}
-    {#if isAndroid && status}
+    {#if !isIOS && status}
       <MissingSources
         kind="manga"
         installed={cached}

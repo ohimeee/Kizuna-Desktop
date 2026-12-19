@@ -240,7 +240,7 @@
 {#if settings.loaded && onboarding.open}<Onboarding />{/if}
 {#if settings.loaded && appLock.locked}<AppLock />{/if}
 <BackupImportDialog />
-{#if isAndroid}<BackupProgressDialog />{/if}
+{#if !isIOS}<BackupProgressDialog />{/if}
 <LegacyImportDialog />
 <Toasts aboveTabs={isAndroid && !immersive && !bare} />
 <UpdateDialog />

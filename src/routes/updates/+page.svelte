@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { updateMessages } from "$lib/updateResult";
-  import { isAndroid } from "$lib/platform";
+  import { isIOS } from "$lib/platform";
   import { onReturn } from "$lib/onReturn";
   import { api, errorText, type UpdateItem } from "$lib/api";
   import Icon from "$lib/components/Icon.svelte";
@@ -27,7 +27,7 @@
     try {
       const r = await api.libraryUpdate();
       await load();
-      for (const m of updateMessages(r, isAndroid)) toast(m.text, undefined, m.ms);
+      for (const m of updateMessages(r, !isIOS)) toast(m.text, undefined, m.ms);
     } catch (e) {
       toast(errorText(e));
     } finally {

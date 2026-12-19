@@ -4,7 +4,7 @@ import { toast } from "$lib/components/Toasts.svelte";
 import { api, errorText, type BackupImportResult } from "./api";
 import { settings } from "./settings.svelte";
 import { listen } from "@tauri-apps/api/event";
-import { isAndroid, isMobile } from "./platform";
+import { isIOS, isMobile } from "./platform";
 
 class BackupImportStore {
   importing = $state(false);
@@ -40,7 +40,7 @@ class BackupImportStore {
     this.importing = true;
     let stop: (() => void) | undefined;
     try {
-      if (isAndroid) {
+      if (!isIOS) {
         this.progress = null;
         this.progressOpen = true;
         stop = await listen<{ done: number; total: number }>("backup-import-progress", (e) => (this.progress = e.payload));
@@ -51,7 +51,7 @@ class BackupImportStore {
       if (fresh.length) settings.set("mangaRepos", [...settings.values.mangaRepos, ...fresh]);
       this.reposAdded = fresh.length;
       // A restore asks for its sources again, also ones removed from "Sources to install" before.
-      if (isAndroid && settings.values.dismissedSources.length) settings.set("dismissedSources", []);
+      if (!isIOS && settings.values.dismissedSources.length) settings.set("dismissedSources", []);
       this.result = result;
       this.dialogOpen = true;
     } catch (err) {

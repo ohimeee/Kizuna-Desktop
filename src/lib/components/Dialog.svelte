@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { isAndroid } from "$lib/platform";
+  import { isIOS } from "$lib/platform";
   import { sheetDrag } from "$lib/sheetDrag";
 
   let {
@@ -15,7 +15,7 @@
     if (!open || e.key !== "Escape") return;
     // A picker opened from this dialog closes by itself first.
     const all = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
-    if (isAndroid && el && all[all.length - 1] !== el) return;
+    if (!isIOS && el && all[all.length - 1] !== el) return;
     open = false;
   }
   let el = $state<HTMLElement>();

@@ -1,4 +1,4 @@
-// Android: the sources library titles need that aren't installed (Browse -> "Sources to install").
+// Android and desktop: the sources library titles need that aren't installed (Browse -> "Sources to install").
 // Worked out from the library, so it's there after a restore's summary is closed and after a
 // restart, until each one is installed or dismissed.
 import { toast } from "$lib/components/Toasts.svelte";

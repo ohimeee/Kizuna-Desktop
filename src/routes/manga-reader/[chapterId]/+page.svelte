@@ -22,7 +22,7 @@
   import { openWebView, pageAddress } from "$lib/webPage";
   import { getCurrentWindow } from "@tauri-apps/api/window";
   import { onMount, tick, untrack } from "svelte";
-  import { isAndroid, isMobile } from "$lib/platform";
+  import { isAndroid, isIOS, isMobile } from "$lib/platform";
   import { deleteWhenLeft, keepScreenOn, setOrientation, volumeKeys } from "$lib/reader/device";
   import { TAP_LAYOUTS, tapRects, tapRegion, type TapInvert, type TapLayout, type TapRegion } from "$lib/reader/tapZones";
   import * as haptics from "$lib/haptics";
@@ -231,7 +231,7 @@
       // Android: the bottom counts only once every page has its real height. Pages not fetched
       // yet are 200 px placeholders, so a fling could reach the bottom from page 6 of 9 and mark
       // the chapter read.
-      atEnd = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 8 && (!isAndroid || stripSized());
+      atEnd = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 8 && (isIOS || stripSized());
       scheduleSave();
     });
   }
@@ -1177,7 +1177,7 @@
         <div class="body-small muted ellipsis">{title}</div>
       </div>
       {#if chapter && isAndroid}<button class="icon-btn" title="Open in WebView" onclick={webView}><Icon name="public" /></button>
-      {:else if chapter}<button class="icon-btn" title="Open in browser" onclick={() => chapter && openUrl(webUrl(chapter.url, baseUrl))}><Icon name="public" /></button>{/if}
+      {:else if chapter}<button class="icon-btn" title="Open in browser" onclick={async () => chapter && openUrl(isIOS ? webUrl(chapter.url, baseUrl) : await pageAddress(chapter.id, webUrl(chapter.url, baseUrl), true))}><Icon name="public" /></button>{/if}
       <button class="icon-btn" class:hidden={isMobile} title="Fullscreen (F11)" onclick={() => settings.set("fullscreen", !s.fullscreen)}><Icon name={s.fullscreen ? "fullscreen_exit" : "fullscreen"} /></button>
       <button class="icon-btn" title="Settings (S)" onclick={() => (showSettings = !showSettings)}><Icon name="tune" /></button>
     </header>

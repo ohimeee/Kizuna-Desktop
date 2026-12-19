@@ -4,7 +4,7 @@
   import { goto } from "$app/navigation";
   import { backupImport } from "$lib/backupImport.svelte";
   import { onboarding } from "$lib/onboarding.svelte";
-  import { isAndroid } from "$lib/platform";
+  import { isIOS } from "$lib/platform";
 
   const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
   const r = $derived(backupImport.result);
@@ -20,7 +20,7 @@
     </p>
     {#if r.missingSources.length}
       <p class="body-small muted">
-        {#if isAndroid}
+        {#if !isIOS}
           Your library needs these sources. You don't have to remember them: they stay listed at the top
           of Browse until you install them.
         {:else}
@@ -31,11 +31,11 @@
       {#snippet rows(list: typeof r.missingSources)}
       <ul class="missing">
         {#each list as m}
-          <li><span>{m.name}</span><span class="muted body-small">{isAndroid ? plural(m.entries, "title") : `${m.kind} · ${plural(m.entries, "entry", "entries")}`}</span></li>
+          <li><span>{m.name}</span><span class="muted body-small">{!isIOS ? plural(m.entries, "title") : `${m.kind} · ${plural(m.entries, "entry", "entries")}`}</span></li>
         {/each}
       </ul>
       {/snippet}
-      {#if isAndroid}
+      {#if !isIOS}
         {#each [["novel", "Novel sources"], ["manga", "Manga sources"]] as [kind, label]}
           {@const list = r.missingSources.filter((m) => m.kind === kind)}
           {#if list.length}<h3 class="label-large kind">{label}</h3>{@render rows(list)}{/if}
@@ -44,7 +44,7 @@
     {/if}
   {/if}
   {#snippet actions()}
-    {#if isAndroid && r?.missingSources.length && !onboarding.open}
+    {#if !isIOS && r?.missingSources.length && !onboarding.open}
       <button class="btn text" onclick={() => (backupImport.dialogOpen = false)}>Later</button>
       <button class="btn" onclick={() => { backupImport.dialogOpen = false; goto(`/browse?kind=${r.missingSources.some((m) => m.kind === "novel") ? "novels" : "manga"}`); }}>Install sources</button>
     {:else}

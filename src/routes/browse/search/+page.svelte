@@ -16,7 +16,7 @@
   import { sources } from "$lib/sources.svelte";
   import { settings } from "$lib/settings.svelte";
   import { mangaApi, mangaCover, mangaSourceFilter, type CachedSource } from "$lib/manga";
-  import { hasMihon, isAndroid } from "$lib/platform";
+  import { hasMihon, isAndroid, isIOS } from "$lib/platform";
   import { splitPinned } from "$lib/pins";
   import { log } from "$lib/applog";
 
@@ -100,10 +100,10 @@
     else input?.focus();
   });
 
-  /** The sources one search goes to, A-Z within the kind; on Android pinned ones first (searched
-   * first and listed first, like Mihon). */
+  /** The sources one search goes to, A-Z within the kind; pinned ones first (searched first and
+   * listed first, like Mihon), except on iOS. */
   function targets(): { id: string; name: string; lang: string }[] {
-    if (!isAndroid) return allTargets();
+    if (isIOS) return allTargets();
     const { pinned, rest } = splitPinned(allTargets(), settings.values.pinnedSources);
     return [...pinned, ...rest];
   }

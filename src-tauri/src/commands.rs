@@ -2174,11 +2174,11 @@ pub async fn backup_import(app: tauri::AppHandle, state: Shared<'_>, request: ta
             kinds
         };
         let kinds_ms = t.elapsed().as_millis();
-        // Android shows the progress (backupImport.svelte.ts), a few times a second at most.
+        // Android and desktop show the progress (backupImport.svelte.ts), a few times a second at most.
         let mut last: Option<std::time::Instant> = None;
         let report = |done: usize, total: usize| {
             use tauri::Emitter;
-            if cfg!(target_os = "android") && (done == total || last.is_none_or(|t| t.elapsed().as_millis() >= 80)) {
+            if cfg!(not(target_os = "ios")) && (done == total || last.is_none_or(|t| t.elapsed().as_millis() >= 80)) {
                 last = Some(std::time::Instant::now());
                 let _ = app.emit("backup-import-progress", serde_json::json!({ "done": done, "total": total }));
             }
@@ -2188,11 +2188,11 @@ pub async fn backup_import(app: tauri::AppHandle, state: Shared<'_>, request: ta
         let imported = crate::backup::import_with(&s.db, &backup, &kinds, report);
         #[cfg(target_os = "android")]
         s.db.set_cache_kib(2000)?;
-        #[cfg_attr(not(target_os = "android"), allow(unused_mut))]
+        #[cfg_attr(target_os = "ios", allow(unused_mut))]
         let (mut summary, repos) = imported?;
-        // Android keeps a "Sources to install" list in Browse: the names come from the backup, and
-        // the summary lists the same sources (the ones library titles use, not only history).
-        #[cfg(target_os = "android")]
+        // Android and desktop keep a "Sources to install" list in Browse: the names come from the
+        // backup, and the summary lists the same sources (the ones library titles use, not only history).
+        #[cfg(not(target_os = "ios"))]
         {
             remember_source_names(s, backup.sources.iter().map(|(id, name)| (id.to_string(), name.clone())))?;
             summary.missing_sources = missing_sources(s)?

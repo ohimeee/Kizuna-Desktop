@@ -24,6 +24,16 @@
   const others = $derived(store.of(other).length);
   const openExtensions = () => (onextensions ? onextensions() : goto("/browse?kind=manga&tab=extensions"));
 
+  /** A source restored before its name was kept shows as "Source <id>": the repo or source list
+   *  that offers it knows the real name. */
+  function nameOf(m: (typeof mine)[number]): string {
+    if (!/^Source \d+$/.test(m.name)) return m.name;
+    const offer = store.offers[m.id];
+    if (offer?.type === "manga") return offer.entry.sources.find((s) => s.id === m.id)?.name ?? offer.entry.name;
+    if (offer?.type === "novel") return offer.entry.name;
+    return m.name;
+  }
+
   async function install(m: (typeof mine)[number]) {
     await store.install(m);
     onchange?.();
@@ -41,7 +51,7 @@
         <li>
           <SourceIcon url={offer?.type === "novel" || offer?.type === "manga" ? offer.entry.iconUrl : null} />
           <div class="text">
-            <div class="body-large name">{m.name}</div>
+            <div class="body-large name">{nameOf(m)}</div>
             <div class="body-small muted">
               {m.titles} title{m.titles === 1 ? "" : "s"}{#if offer?.type === "none"}<br />{m.kind === "manga" ? "Not in the repos you've added" : "No longer available"}{:else if offer?.type === "installed"}<br />Installed, but not loaded{:else if offer?.type === "unknown"}<br />Couldn't load the source list{/if}
             </div>
@@ -57,7 +67,7 @@
           {:else if offer?.type === "unknown"}
             <button class="btn tonal" disabled={store.looking} onclick={() => store.refresh()}>Retry</button>
           {/if}
-          <button class="icon-btn" title="Remove {m.name} from this list" aria-label="Remove {m.name} from this list" onclick={() => store.dismiss(m)}><Icon name="close" size={20} /></button>
+          <button class="icon-btn" title="Remove {nameOf(m)} from this list" aria-label="Remove {nameOf(m)} from this list" onclick={() => store.dismiss(m)}><Icon name="close" size={20} /></button>
         </li>
       {/each}
     </ul>

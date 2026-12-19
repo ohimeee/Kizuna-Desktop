@@ -597,7 +597,7 @@
       {#if view && !isLocal}
         {#if isMobile}<button class="icon-btn" title="Share" onclick={share}><Icon name={isIOS ? "ios_share" : "share"} /></button>{/if}
         {#if isAndroid}<SiteMenu id={view.novel.id} url={siteUrl} />
-        {:else}<button class="icon-btn" title="Open in browser" onclick={() => view && openUrl(siteUrl)}><Icon name="open_in_new" /></button>{/if}
+        {:else}<button class="icon-btn" title="Open in browser" onclick={async () => view && openUrl(isIOS ? siteUrl : await pageAddress(view.novel.id, siteUrl))}><Icon name="open_in_new" /></button>{/if}
       {/if}
     {/if}
   </header>

@@ -9,7 +9,7 @@
   import { customFontCss, customFontFile, customFonts, fontName } from "$lib/reader/customFonts.svelte";
   import { contrast, isHex } from "$lib/colour";
   import { READER_LIMITS, READER_THEMES, readerColours, settings, type ReaderFont, type ReaderTheme, type TextAlign } from "$lib/settings.svelte";
-  import { isAndroid } from "$lib/platform";
+  import { isAndroid, isIOS } from "$lib/platform";
   import { sheetDrag } from "$lib/sheetDrag";
 
   let { onClose }: { onClose: () => void } = $props();
@@ -39,11 +39,11 @@
     settings.set("readerTheme", "custom");
   }
 
-  // ---- your own fonts (Android only for now) ----
+  // ---- your own fonts (not on iOS yet) ----
   let fontInput = $state<HTMLInputElement>();
   let addingFont = $state(false);
   const customFont = $derived(customFontFile(v.fontFamily));
-  if (isAndroid) customFonts.refresh().catch((e) => console.error("listing the reader fonts", e));
+  if (!isIOS) customFonts.refresh().catch((e) => console.error("listing the reader fonts", e));
 
   async function addFont() {
     const file = fontInput?.files?.[0];
@@ -82,8 +82,8 @@
     { id: "mono", label: "Monospace", css: "Consolas, monospace" },
     { id: "lora", label: "Lora", css: "Lora, serif" },
     { id: "nunito", label: "Nunito", css: "Nunito, sans-serif" },
-    // Android only for now.
-    ...(isAndroid
+    // Not on iOS yet.
+    ...(!isIOS
       ? ([
           { id: "literata", label: "Literata", css: "Literata, serif" },
           { id: "bitter", label: "Bitter", css: "Bitter, serif" },
@@ -118,7 +118,7 @@
 </script>
 
 {#snippet scrollSpeed()}
-  <div class="row" class:under={isAndroid}>
+  <div class="row" class:under={!isIOS}>
     <span>Auto-scroll speed</span>
     <div class="stepper">
       <button class="icon-btn" onclick={() => step("autoScrollSpeed", -1)}>−</button>
@@ -155,16 +155,16 @@
         <div class="swatches">
           {#each themes as t}
             <button class="swatch" class:on={v.readerTheme === t.id} style:background={t.bg} style:color={t.fg} title={t.label} onclick={() => settings.set("readerTheme", t.id)}>
-              {#if v.readerTheme === t.id}<Icon name="check" size={20} />{:else if isAndroid && t.id === "follow"}<Icon name="contrast" size={22} />{:else}Aa{/if}
+              {#if v.readerTheme === t.id}<Icon name="check" size={20} />{:else if !isIOS && t.id === "follow"}<Icon name="contrast" size={22} />{:else}Aa{/if}
             </button>
           {/each}
-          {#if isAndroid}
+          {#if !isIOS}
             <button class="swatch rainbow" class:on={v.readerTheme === "custom"} title="Your own colours" aria-label="Your own colours" onclick={pickCustom}>
               <span style:background={custom.bg} style:color={custom.fg}>{#if v.readerTheme === "custom"}<Icon name="check" size={20} />{:else}Aa{/if}</span>
             </button>
           {/if}
         </div>
-        {#if isAndroid && v.readerTheme === "custom"}
+        {#if !isIOS && v.readerTheme === "custom"}
           <div class="seg words">
             <button class:on={editing === "readerCustomBg"} onclick={() => (editing = "readerCustomBg")}>Background</button>
             <button class:on={editing === "readerCustomFg"} onclick={() => (editing = "readerCustomFg")}>Text</button>
@@ -225,7 +225,7 @@
           {#each fonts as f}
             <button class="chip" class:selected={v.fontFamily === f.id} style:font-family={f.css} onclick={() => settings.set("fontFamily", f.id)}><span class="font-name">{f.label}</span></button>
           {/each}
-          {#if isAndroid}
+          {#if !isIOS}
             {#each customFonts.files as file (file)}
               <button class="chip" class:selected={customFont === file} style:font-family={customFontCss(file)} onclick={() => settings.set("fontFamily", `custom:${file}`)}><span class="font-name">{fontName(file)}</span></button>
             {/each}
@@ -234,7 +234,7 @@
             <input bind:this={fontInput} type="file" hidden onchange={addFont} />
           {/if}
         </div>
-        {#if isAndroid && customFont}
+        {#if !isIOS && customFont}
           <button class="btn text remove-font" onclick={() => removeFont(customFont)}><Icon name="delete" size={18} />Remove {fontName(customFont)}</button>
         {/if}
       </div>
@@ -248,9 +248,9 @@
           <input type="checkbox" checked={v[t.key]} onchange={(e) => settings.set(t.key, (e.target as HTMLInputElement).checked)} />
           <span class="switch"></span>
         </label>
-        {#if isAndroid && t.key === "autoScroll" && v.autoScroll}{@render scrollSpeed()}{/if}
+        {#if !isIOS && t.key === "autoScroll" && v.autoScroll}{@render scrollSpeed()}{/if}
       {/each}
-      {#if !isAndroid && v.autoScroll}{@render scrollSpeed()}{/if}
+      {#if isIOS && v.autoScroll}{@render scrollSpeed()}{/if}
       <div class="keys desktop-only">
         <div class="label-medium keys-title">Keyboard shortcuts</div>
         <dl class="body-small">
@@ -351,8 +351,9 @@
   .rainbow { padding: 0; border: none; background: conic-gradient(#f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
   .rainbow span { display: grid; place-items: center; width: 75%; height: 75%; border-radius: 50%; }
   /* Seven of them on one row, down to a 320 px wide phone. */
-  :global(html.android) .swatches { flex-wrap: nowrap; gap: 8px; }
-  :global(html.android) .swatch { flex: 1 1 0; min-width: 0; max-width: 48px; height: auto; aspect-ratio: 1; padding: 0; }
+  /* Android and desktop: all seven swatches (with "your own") on one row. */
+  :global(html.android) .swatches, :global(html:not(.mobile)) .swatches { flex-wrap: nowrap; gap: 8px; }
+  :global(html.android) .swatch, :global(html:not(.mobile)) .swatch { flex: 1 1 0; min-width: 0; max-width: 48px; height: auto; aspect-ratio: 1; padding: 0; }
   .warn { display: flex; align-items: center; gap: 6px; color: var(--error); }
   .seg { display: flex; border: 1px solid var(--outline); border-radius: 20px; overflow: hidden; }
   .seg button {
