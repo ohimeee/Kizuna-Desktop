@@ -172,7 +172,20 @@ export interface BackupImportResult {
   repos: string[];
 }
 
+/** Sync between devices (src-tauri/src/sync). */
+export interface SyncStatus { available: boolean; enabled: boolean; lastSync: number | null }
+export interface SyncOutcome {
+  read: number;
+  devices: number;
+  merged: { categories: number; titles: number; chapters: number };
+  uploaded: boolean;
+}
+
 export const api = {
+  syncStatus: () => invoke<SyncStatus>("sync_status"),
+  syncSignIn: () => invoke<SyncOutcome>("sync_sign_in"),
+  syncNow: () => invoke<SyncOutcome | null>("sync_now"),
+  syncSignOut: () => invoke<void>("sync_sign_out"),
   sourcesMissing: () => invoke<MissingSource[]>("sources_missing"),
   sourcesInstalled: () => invoke<InstalledSource[]>("sources_installed"),
   /** The backup file's bytes go as the raw request body. */

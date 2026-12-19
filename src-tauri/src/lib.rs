@@ -22,6 +22,7 @@ pub mod open_url;
 pub mod autobackup;
 pub mod plugins;
 pub mod schedule;
+pub mod sync;
 pub mod widget;
 mod smoke;
 
@@ -258,6 +259,10 @@ pub fn run() {
             commands::secure_screen,
             commands::app_lock_available,
             commands::app_lock_authenticate,
+            sync::commands::sync_status,
+            sync::commands::sync_sign_in,
+            sync::commands::sync_now,
+            sync::commands::sync_sign_out,
             commands::manga_page_save,
             commands::novel_custom_get,
             commands::novel_custom_set,

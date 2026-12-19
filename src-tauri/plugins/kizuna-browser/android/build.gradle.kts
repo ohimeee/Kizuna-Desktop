@@ -21,5 +21,7 @@ dependencies {
     implementation("androidx.core:core-ktx:1.9.0")
     implementation("androidx.appcompat:appcompat:1.6.0")
     implementation("com.fasterxml.jackson.core:jackson-databind:2.15.3")
+    // Sync: a Google Drive token for the app folder (Identity AuthorizationClient).
+    implementation("com.google.android.gms:play-services-auth:21.6.0")
     implementation(project(":tauri-android"))
 }

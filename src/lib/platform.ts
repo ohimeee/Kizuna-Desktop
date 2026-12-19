@@ -17,3 +17,6 @@ if (isAndroid && typeof document !== "undefined") document.documentElement.class
 
 /** Manga from Mihon extensions: desktop (the engine) and Android (inside the app). iOS uses JS manga sources. */
 export const hasMihon = !isIOS;
+
+/** Sync through Google Drive: Android (Play services) and desktop (browser sign-in). */
+export const hasSync = !isIOS;

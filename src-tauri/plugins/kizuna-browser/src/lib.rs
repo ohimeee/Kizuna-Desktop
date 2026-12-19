@@ -188,6 +188,30 @@ impl<R: Runtime> Browser<R> {
         self.call::<AuthResult>("authenticate", A { title }).map(|r| r.ok)
     }
 
+    /// Android, sync: a Google Drive token for the app folder. `interactive` lets Google show its
+    /// account chooser and consent screen; without it, None when the user hasn't granted access
+    /// yet. `stale` = a token Drive refused (dropped from Google's cache first). Blocks: call it
+    /// off the main thread. Err("cancelled") when the user backed out.
+    pub fn google_drive_token(&self, interactive: bool, stale: Option<&str>) -> Result<Option<String>, String> {
+        #[derive(Serialize)]
+        struct A<'a> {
+            interactive: bool,
+            stale: Option<&'a str>,
+        }
+        #[derive(Deserialize, Default)]
+        #[serde(default, rename_all = "camelCase")]
+        struct R {
+            token: Option<String>,
+            needs_sign_in: bool,
+            cancelled: bool,
+        }
+        let r: R = self.call("googleDriveToken", A { interactive, stale })?;
+        if r.cancelled {
+            return Err("cancelled".into());
+        }
+        Ok(if r.needs_sign_in { None } else { r.token })
+    }
+
     /// Android: true while battery optimisation applies to the app.
     pub fn battery_optimized(&self) -> Result<bool, String> {
         #[derive(Deserialize)]

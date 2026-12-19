@@ -26,6 +26,7 @@
   import { applyTheme } from "$lib/theme/apply";
   import { onMount, tick, untrack } from "svelte";
   import { afterNavigate, goto, onNavigate, preloadCode } from "$app/navigation";
+  import { sync } from "$lib/sync.svelte";
   import { navState } from "$lib/scrollRestore";
   import { updatesBadge } from "$lib/updatesBadge.svelte";
   import { appLock } from "$lib/appLock.svelte";
@@ -107,6 +108,8 @@
   installAppLog();
   afterNavigate((nav) => {
     updatesBadge.refresh();
+    // Sync: leaving a chapter (its position and read mark are saved by then).
+    if (/^\/(manga-)?reader\//.test(nav.from?.url?.pathname ?? "") && !/^\/(manga-)?reader\//.test(nav.to?.url?.pathname ?? "")) sync.soon();
     log("info", `page ${nav.to?.url.pathname ?? "?"}${nav.to?.url.search ?? ""}`);
   });
   // Phones: holding a link or cover started Chromium's drag-and-drop, which floats a grey box with
@@ -139,17 +142,21 @@
     };
     // Settings load asynchronously: give them a moment before the first check.
     const first = setTimeout(autoBackup, 15000);
+    // Sync once the start has settled.
+    const firstSync = setTimeout(() => sync.auto(), 5000);
     const onVisible = () => {
       if (document.visibilityState !== "visible") return appLock.onHidden();
       appLock.onVisible();
       updatesBadge.refresh();
       autoBackup();
+      sync.auto();
       // Not over a chapter being read: the next return elsewhere asks.
       if (!import.meta.env.DEV && !/^\/(manga-)?reader\//.test(location.pathname)) updater.checkOnReturn();
     };
     document.addEventListener("visibilitychange", onVisible);
     return () => {
       clearTimeout(first);
+      clearTimeout(firstSync);
       document.removeEventListener("visibilitychange", onVisible);
     };
   });
@@ -172,7 +179,7 @@
   let skipTransition = false;
   const isReader = (p: string) => p.startsWith("/reader") || p.startsWith("/manga-reader");
   onNavigate((nav) => {
-    const fromPath = nav.from?.url.pathname ?? "";
+    const fromPath = nav.from?.url?.pathname ?? "";
     navState.fromChapterId = isReader(fromPath) && nav.from?.params?.chapterId ? Number(nav.from.params.chapterId) : null;
     const skip = skipTransition;
     skipTransition = false;

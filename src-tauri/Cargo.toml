@@ -16,6 +16,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
+serde_json = "1"
 
 [dependencies]
 tauri = { version = "2", features = [] }
@@ -55,6 +56,8 @@ strip = true
 tauri-plugin-window-state = "2.5.0"
 tauri-plugin-updater = "2.14.1"
 tauri-plugin-process = "2.4.0"
+# Desktop Google sign-in (sync): PKCE and state values.
+getrandom = "0.3"
 
 # Mobile-only plugins.
 [target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]

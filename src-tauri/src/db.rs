@@ -351,6 +351,10 @@ impl Db {
                 conn.execute_batch(&format!("ALTER TABLE novels ADD COLUMN {col} TEXT;"))?;
             }
         }
+        // Sync between devices (sync.rs). iOS: not yet, until it's ported there.
+        if cfg!(not(target_os = "ios")) {
+            crate::sync::install(&conn)?;
+        }
         // Only when it changed: a write here waits for the storage on every start.
         if conn.pragma_query_value(None, "user_version", |r| r.get::<_, i64>(0))? != SCHEMA_VERSION {
             conn.pragma_update(None, "user_version", SCHEMA_VERSION)?;
@@ -369,6 +373,16 @@ impl Db {
         let out = f(&tx)?;
         tx.commit()?;
         Ok(out)
+    }
+
+    /// This device's sync file contents (sync.rs).
+    pub fn sync_snapshot(&self) -> Result<crate::sync::Snapshot> {
+        crate::sync::snapshot(&self.conn())
+    }
+
+    /// Takes in another device's sync file.
+    pub fn sync_merge(&self, other: &crate::sync::Snapshot) -> Result<crate::sync::Merged> {
+        self.transaction(|tx| crate::sync::merge(tx, other))
     }
 
     /// Memory for SQLite's page cache, in KiB (its default is 2000). A big import with the default

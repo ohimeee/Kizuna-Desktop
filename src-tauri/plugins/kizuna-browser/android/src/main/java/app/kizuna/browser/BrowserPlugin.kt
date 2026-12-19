@@ -59,6 +59,7 @@ import org.json.JSONTokener
 @InvokeArg class ShareArgs { lateinit var url: String; var title: String? = null }
 @InvokeArg class AppearanceArgs { var style: String = "system" }
 @InvokeArg class PathArgs { lateinit var path: String }
+@InvokeArg class GoogleArgs { var interactive: Boolean = false; var stale: String? = null }
 @InvokeArg class OnArgs { var on: Boolean = false }
 @InvokeArg class ZoomArgs { var scale: Double = 1.0 }
 @InvokeArg class OrientationArgs { var mode: String = "free" }
@@ -478,6 +479,59 @@ class BrowserPlugin(private val activity: Activity) : Plugin(activity) {
   @ActivityCallback
   private fun authResult(invoke: Invoke, result: ActivityResult) {
     invoke.resolve(JSObject().put("ok", result.resultCode == Activity.RESULT_OK))
+  }
+
+  /**
+   * Sync: an access token for Kizuna's hidden folder in the user's Google Drive. Without
+   * `interactive`, only when access was granted before (no screen shown): `{ token }` or
+   * `{ needsSignIn: true }`. With it, Google's account chooser and consent screen show when needed.
+   * `stale` = a token Drive refused: dropped from Google's cache first, so a fresh one comes back.
+   */
+  @Command fun googleDriveToken(invoke: Invoke) {
+    val args = invoke.parseArgs(GoogleArgs::class.java)
+    val client = com.google.android.gms.auth.api.identity.Identity.getAuthorizationClient(activity)
+    val request = com.google.android.gms.auth.api.identity.AuthorizationRequest.builder()
+      .setRequestedScopes(listOf(com.google.android.gms.common.api.Scope("https://www.googleapis.com/auth/drive.appdata")))
+      .build()
+    val ask = {
+      client.authorize(request)
+        .addOnSuccessListener { result ->
+          val pending = result.pendingIntent
+          when {
+            !result.hasResolution() -> invoke.resolve(JSObject().put("token", result.accessToken))
+            !args.interactive || pending == null -> invoke.resolve(JSObject().put("needsSignIn", true))
+            else -> activity.runOnUiThread { askUser(invoke, client, pending) }
+          }
+        }
+        .addOnFailureListener { e -> invoke.reject(e.message ?: "Google sign-in failed") }
+    }
+    val stale = args.stale
+    if (stale == null) ask()
+    else client.clearToken(com.google.android.gms.auth.api.identity.ClearTokenRequest.builder().setToken(stale).build())
+      .addOnCompleteListener { ask() }
+  }
+
+  /** Google's own screens (account chooser, consent), through the activity's result registry. */
+  private fun askUser(invoke: Invoke, client: com.google.android.gms.auth.api.identity.AuthorizationClient, pending: android.app.PendingIntent) {
+    val owner = activity as androidx.activity.ComponentActivity
+    var launcher: androidx.activity.result.ActivityResultLauncher<androidx.activity.result.IntentSenderRequest>? = null
+    launcher = owner.activityResultRegistry.register(
+      "kizuna-google-" + System.nanoTime(),
+      androidx.activity.result.contract.ActivityResultContracts.StartIntentSenderForResult(),
+    ) { res ->
+      launcher?.unregister()
+      if (res.resultCode != Activity.RESULT_OK) {
+        invoke.resolve(JSObject().put("cancelled", true))
+        return@register
+      }
+      try {
+        val result = client.getAuthorizationResultFromIntent(res.data)
+        invoke.resolve(JSObject().put("token", result.accessToken))
+      } catch (e: Exception) {
+        invoke.reject(e.message ?: "Google sign-in failed")
+      }
+    }
+    launcher.launch(androidx.activity.result.IntentSenderRequest.Builder(pending.intentSender).build())
   }
 
   /** Shares a file in the app's cache (a manga page) through the app's FileProvider. */

@@ -345,7 +345,8 @@ pub fn import_with(
     let mut missing: HashMap<(String, String), usize> = HashMap::new();
     let now = now_ms();
 
-    db.transaction(|tx| {
+    // Sync: the import's changes are noted in one go at the end (sync::bulk), not one by one.
+    db.transaction(|tx| crate::sync::bulk(tx, || {
         // Categories: by name, created when missing.
         let mut by_name: HashMap<String, i64> = HashMap::new();
         {
@@ -493,7 +494,7 @@ pub fn import_with(
             }
         }
         Ok(())
-    })?;
+    }))?;
     progress(backup.manga.len(), backup.manga.len());
 
     let mut list: Vec<MissingSource> =
