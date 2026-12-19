@@ -16,170 +16,234 @@ import i12 from "@material-symbols/svg-400/rounded/auto_stories.svg?raw";
 import i13 from "@material-symbols/svg-400/rounded/auto_stories-fill.svg?raw";
 import i14 from "@material-symbols/svg-400/rounded/battery_5_bar.svg?raw";
 import i15 from "@material-symbols/svg-400/rounded/battery_5_bar-fill.svg?raw";
-import i16 from "@material-symbols/svg-400/rounded/battery_full.svg?raw";
-import i17 from "@material-symbols/svg-400/rounded/battery_full-fill.svg?raw";
-import i18 from "@material-symbols/svg-400/rounded/bookmark.svg?raw";
-import i19 from "@material-symbols/svg-400/rounded/bookmark-fill.svg?raw";
-import i20 from "@material-symbols/svg-400/rounded/bug_report.svg?raw";
-import i21 from "@material-symbols/svg-400/rounded/bug_report-fill.svg?raw";
-import i22 from "@material-symbols/svg-400/rounded/cancel.svg?raw";
-import i23 from "@material-symbols/svg-400/rounded/cancel-fill.svg?raw";
-import i24 from "@material-symbols/svg-400/rounded/category.svg?raw";
-import i25 from "@material-symbols/svg-400/rounded/category-fill.svg?raw";
-import i26 from "@material-symbols/svg-400/rounded/check.svg?raw";
-import i27 from "@material-symbols/svg-400/rounded/check-fill.svg?raw";
-import i28 from "@material-symbols/svg-400/rounded/check_circle.svg?raw";
-import i29 from "@material-symbols/svg-400/rounded/check_circle-fill.svg?raw";
-import i30 from "@material-symbols/svg-400/rounded/chevron_left.svg?raw";
-import i31 from "@material-symbols/svg-400/rounded/chevron_left-fill.svg?raw";
-import i32 from "@material-symbols/svg-400/rounded/chevron_right.svg?raw";
-import i33 from "@material-symbols/svg-400/rounded/chevron_right-fill.svg?raw";
-import i34 from "@material-symbols/svg-400/rounded/circle.svg?raw";
-import i35 from "@material-symbols/svg-400/rounded/circle-fill.svg?raw";
-import i36 from "@material-symbols/svg-400/rounded/close.svg?raw";
-import i37 from "@material-symbols/svg-400/rounded/close-fill.svg?raw";
-import i38 from "@material-symbols/svg-400/rounded/code.svg?raw";
-import i39 from "@material-symbols/svg-400/rounded/code-fill.svg?raw";
-import i40 from "@material-symbols/svg-400/rounded/contrast.svg?raw";
-import i41 from "@material-symbols/svg-400/rounded/contrast-fill.svg?raw";
-import i42 from "@material-symbols/svg-400/rounded/dark_mode.svg?raw";
-import i43 from "@material-symbols/svg-400/rounded/dark_mode-fill.svg?raw";
-import i44 from "@material-symbols/svg-400/rounded/delete.svg?raw";
-import i45 from "@material-symbols/svg-400/rounded/delete-fill.svg?raw";
-import i46 from "@material-symbols/svg-400/rounded/done_all.svg?raw";
-import i47 from "@material-symbols/svg-400/rounded/done_all-fill.svg?raw";
-import i48 from "@material-symbols/svg-400/rounded/download.svg?raw";
-import i49 from "@material-symbols/svg-400/rounded/download-fill.svg?raw";
-import i50 from "@material-symbols/svg-400/rounded/drag_indicator.svg?raw";
-import i51 from "@material-symbols/svg-400/rounded/drag_indicator-fill.svg?raw";
-import i52 from "@material-symbols/svg-400/rounded/edit.svg?raw";
-import i53 from "@material-symbols/svg-400/rounded/edit-fill.svg?raw";
-import i54 from "@material-symbols/svg-400/rounded/error.svg?raw";
-import i55 from "@material-symbols/svg-400/rounded/error-fill.svg?raw";
-import i56 from "@material-symbols/svg-400/rounded/explore.svg?raw";
-import i57 from "@material-symbols/svg-400/rounded/explore-fill.svg?raw";
-import i58 from "@material-symbols/svg-400/rounded/extension.svg?raw";
-import i59 from "@material-symbols/svg-400/rounded/extension-fill.svg?raw";
-import i60 from "@material-symbols/svg-400/rounded/favorite.svg?raw";
-import i61 from "@material-symbols/svg-400/rounded/favorite-fill.svg?raw";
-import i62 from "@material-symbols/svg-400/rounded/filter_list.svg?raw";
-import i63 from "@material-symbols/svg-400/rounded/filter_list-fill.svg?raw";
-import i64 from "@material-symbols/svg-400/rounded/folder.svg?raw";
-import i65 from "@material-symbols/svg-400/rounded/folder-fill.svg?raw";
-import i66 from "@material-symbols/svg-400/rounded/format_align_center.svg?raw";
-import i67 from "@material-symbols/svg-400/rounded/format_align_center-fill.svg?raw";
-import i68 from "@material-symbols/svg-400/rounded/format_align_justify.svg?raw";
-import i69 from "@material-symbols/svg-400/rounded/format_align_justify-fill.svg?raw";
-import i70 from "@material-symbols/svg-400/rounded/format_align_left.svg?raw";
-import i71 from "@material-symbols/svg-400/rounded/format_align_left-fill.svg?raw";
-import i72 from "@material-symbols/svg-400/rounded/format_align_right.svg?raw";
-import i73 from "@material-symbols/svg-400/rounded/format_align_right-fill.svg?raw";
-import i74 from "@material-symbols/svg-400/rounded/format_list_bulleted.svg?raw";
-import i75 from "@material-symbols/svg-400/rounded/format_list_bulleted-fill.svg?raw";
-import i76 from "@material-symbols/svg-400/rounded/format_size.svg?raw";
-import i77 from "@material-symbols/svg-400/rounded/format_size-fill.svg?raw";
-import i78 from "@material-symbols/svg-400/rounded/fullscreen.svg?raw";
-import i79 from "@material-symbols/svg-400/rounded/fullscreen-fill.svg?raw";
-import i80 from "@material-symbols/svg-400/rounded/fullscreen_exit.svg?raw";
-import i81 from "@material-symbols/svg-400/rounded/fullscreen_exit-fill.svg?raw";
-import i82 from "@material-symbols/svg-400/rounded/history.svg?raw";
-import i83 from "@material-symbols/svg-400/rounded/history-fill.svg?raw";
-import i84 from "@material-symbols/svg-400/rounded/info.svg?raw";
-import i85 from "@material-symbols/svg-400/rounded/info-fill.svg?raw";
-import i86 from "@material-symbols/svg-400/rounded/keyboard_arrow_down.svg?raw";
-import i87 from "@material-symbols/svg-400/rounded/keyboard_arrow_down-fill.svg?raw";
-import i88 from "@material-symbols/svg-400/rounded/keyboard_arrow_up.svg?raw";
-import i89 from "@material-symbols/svg-400/rounded/keyboard_arrow_up-fill.svg?raw";
-import i90 from "@material-symbols/svg-400/rounded/keyboard_double_arrow_up.svg?raw";
-import i91 from "@material-symbols/svg-400/rounded/keyboard_double_arrow_up-fill.svg?raw";
-import i92 from "@material-symbols/svg-400/rounded/label.svg?raw";
-import i93 from "@material-symbols/svg-400/rounded/label-fill.svg?raw";
-import i94 from "@material-symbols/svg-400/rounded/language.svg?raw";
-import i95 from "@material-symbols/svg-400/rounded/language-fill.svg?raw";
-import i96 from "@material-symbols/svg-400/rounded/light_mode.svg?raw";
-import i97 from "@material-symbols/svg-400/rounded/light_mode-fill.svg?raw";
-import i98 from "@material-symbols/svg-400/rounded/lightbulb.svg?raw";
-import i99 from "@material-symbols/svg-400/rounded/lightbulb-fill.svg?raw";
-import i100 from "@material-symbols/svg-400/rounded/line_weight.svg?raw";
-import i101 from "@material-symbols/svg-400/rounded/line_weight-fill.svg?raw";
-import i102 from "@material-symbols/svg-400/rounded/list.svg?raw";
-import i103 from "@material-symbols/svg-400/rounded/list-fill.svg?raw";
-import i104 from "@material-symbols/svg-400/rounded/local_fire_department.svg?raw";
-import i105 from "@material-symbols/svg-400/rounded/local_fire_department-fill.svg?raw";
-import i106 from "@material-symbols/svg-400/rounded/local_library.svg?raw";
-import i107 from "@material-symbols/svg-400/rounded/local_library-fill.svg?raw";
-import i108 from "@material-symbols/svg-400/rounded/lock.svg?raw";
-import i109 from "@material-symbols/svg-400/rounded/lock-fill.svg?raw";
-import i110 from "@material-symbols/svg-400/rounded/menu_book.svg?raw";
-import i111 from "@material-symbols/svg-400/rounded/menu_book-fill.svg?raw";
-import i112 from "@material-symbols/svg-400/rounded/more_horiz.svg?raw";
-import i113 from "@material-symbols/svg-400/rounded/more_horiz-fill.svg?raw";
-import i114 from "@material-symbols/svg-400/rounded/more_vert.svg?raw";
-import i115 from "@material-symbols/svg-400/rounded/more_vert-fill.svg?raw";
-import i116 from "@material-symbols/svg-400/rounded/my_location.svg?raw";
-import i117 from "@material-symbols/svg-400/rounded/my_location-fill.svg?raw";
-import i118 from "@material-symbols/svg-400/rounded/new_label.svg?raw";
-import i119 from "@material-symbols/svg-400/rounded/new_label-fill.svg?raw";
-import i120 from "@material-symbols/svg-400/rounded/open_in_new.svg?raw";
-import i121 from "@material-symbols/svg-400/rounded/open_in_new-fill.svg?raw";
-import i122 from "@material-symbols/svg-400/rounded/padding.svg?raw";
-import i123 from "@material-symbols/svg-400/rounded/padding-fill.svg?raw";
-import i124 from "@material-symbols/svg-400/rounded/palette.svg?raw";
-import i125 from "@material-symbols/svg-400/rounded/palette-fill.svg?raw";
-import i126 from "@material-symbols/svg-400/rounded/play_arrow.svg?raw";
-import i127 from "@material-symbols/svg-400/rounded/play_arrow-fill.svg?raw";
-import i128 from "@material-symbols/svg-400/rounded/public.svg?raw";
-import i129 from "@material-symbols/svg-400/rounded/public-fill.svg?raw";
-import i130 from "@material-symbols/svg-400/rounded/radio_button_unchecked.svg?raw";
-import i131 from "@material-symbols/svg-400/rounded/radio_button_unchecked-fill.svg?raw";
-import i132 from "@material-symbols/svg-400/rounded/refresh.svg?raw";
-import i133 from "@material-symbols/svg-400/rounded/refresh-fill.svg?raw";
-import i134 from "@material-symbols/svg-400/rounded/release_alert.svg?raw";
-import i135 from "@material-symbols/svg-400/rounded/release_alert-fill.svg?raw";
-import i136 from "@material-symbols/svg-400/rounded/remove_done.svg?raw";
-import i137 from "@material-symbols/svg-400/rounded/remove_done-fill.svg?raw";
-import i138 from "@material-symbols/svg-400/rounded/restart_alt.svg?raw";
-import i139 from "@material-symbols/svg-400/rounded/restart_alt-fill.svg?raw";
-import i140 from "@material-symbols/svg-400/rounded/schedule.svg?raw";
-import i141 from "@material-symbols/svg-400/rounded/schedule-fill.svg?raw";
-import i142 from "@material-symbols/svg-400/rounded/search.svg?raw";
-import i143 from "@material-symbols/svg-400/rounded/search-fill.svg?raw";
-import i144 from "@material-symbols/svg-400/rounded/select_all.svg?raw";
-import i145 from "@material-symbols/svg-400/rounded/select_all-fill.svg?raw";
-import i146 from "@material-symbols/svg-400/rounded/settings.svg?raw";
-import i147 from "@material-symbols/svg-400/rounded/settings-fill.svg?raw";
-import i148 from "@material-symbols/svg-400/rounded/settings_backup_restore.svg?raw";
-import i149 from "@material-symbols/svg-400/rounded/settings_backup_restore-fill.svg?raw";
-import i150 from "@material-symbols/svg-400/rounded/skip_next.svg?raw";
-import i151 from "@material-symbols/svg-400/rounded/skip_next-fill.svg?raw";
-import i152 from "@material-symbols/svg-400/rounded/skip_previous.svg?raw";
-import i153 from "@material-symbols/svg-400/rounded/skip_previous-fill.svg?raw";
-import i154 from "@material-symbols/svg-400/rounded/sort.svg?raw";
-import i155 from "@material-symbols/svg-400/rounded/sort-fill.svg?raw";
-import i156 from "@material-symbols/svg-400/rounded/sync.svg?raw";
-import i157 from "@material-symbols/svg-400/rounded/sync-fill.svg?raw";
-import i158 from "@material-symbols/svg-400/rounded/text_fields.svg?raw";
-import i159 from "@material-symbols/svg-400/rounded/text_fields-fill.svg?raw";
-import i160 from "@material-symbols/svg-400/rounded/travel_explore.svg?raw";
-import i161 from "@material-symbols/svg-400/rounded/travel_explore-fill.svg?raw";
-import i162 from "@material-symbols/svg-400/rounded/tune.svg?raw";
-import i163 from "@material-symbols/svg-400/rounded/tune-fill.svg?raw";
-import i164 from "@material-symbols/svg-400/rounded/update.svg?raw";
-import i165 from "@material-symbols/svg-400/rounded/update-fill.svg?raw";
-import i166 from "@material-symbols/svg-400/rounded/upload.svg?raw";
-import i167 from "@material-symbols/svg-400/rounded/upload-fill.svg?raw";
-import i168 from "@material-symbols/svg-400/rounded/vertical_align_top.svg?raw";
-import i169 from "@material-symbols/svg-400/rounded/vertical_align_top-fill.svg?raw";
-import i170 from "@material-symbols/svg-400/rounded/visibility.svg?raw";
-import i171 from "@material-symbols/svg-400/rounded/visibility-fill.svg?raw";
-import i172 from "@material-symbols/svg-400/rounded/visibility_off.svg?raw";
-import i173 from "@material-symbols/svg-400/rounded/visibility_off-fill.svg?raw";
-import i174 from "@material-symbols/svg-400/rounded/warning.svg?raw";
-import i175 from "@material-symbols/svg-400/rounded/warning-fill.svg?raw";
-import i176 from "@material-symbols/svg-400/rounded/width_normal.svg?raw";
-import i177 from "@material-symbols/svg-400/rounded/width_normal-fill.svg?raw";
-import i178 from "@material-symbols/svg-400/rounded/zoom_in.svg?raw";
-import i179 from "@material-symbols/svg-400/rounded/zoom_in-fill.svg?raw";
+import i16 from "@material-symbols/svg-400/rounded/battery_alert.svg?raw";
+import i17 from "@material-symbols/svg-400/rounded/battery_alert-fill.svg?raw";
+import i18 from "@material-symbols/svg-400/rounded/battery_full.svg?raw";
+import i19 from "@material-symbols/svg-400/rounded/battery_full-fill.svg?raw";
+import i20 from "@material-symbols/svg-400/rounded/bookmark.svg?raw";
+import i21 from "@material-symbols/svg-400/rounded/bookmark-fill.svg?raw";
+import i22 from "@material-symbols/svg-400/rounded/bug_report.svg?raw";
+import i23 from "@material-symbols/svg-400/rounded/bug_report-fill.svg?raw";
+import i24 from "@material-symbols/svg-400/rounded/burst_mode.svg?raw";
+import i25 from "@material-symbols/svg-400/rounded/burst_mode-fill.svg?raw";
+import i26 from "@material-symbols/svg-400/rounded/calendar_month.svg?raw";
+import i27 from "@material-symbols/svg-400/rounded/calendar_month-fill.svg?raw";
+import i28 from "@material-symbols/svg-400/rounded/call_split.svg?raw";
+import i29 from "@material-symbols/svg-400/rounded/call_split-fill.svg?raw";
+import i30 from "@material-symbols/svg-400/rounded/cancel.svg?raw";
+import i31 from "@material-symbols/svg-400/rounded/cancel-fill.svg?raw";
+import i32 from "@material-symbols/svg-400/rounded/category.svg?raw";
+import i33 from "@material-symbols/svg-400/rounded/category-fill.svg?raw";
+import i34 from "@material-symbols/svg-400/rounded/check.svg?raw";
+import i35 from "@material-symbols/svg-400/rounded/check-fill.svg?raw";
+import i36 from "@material-symbols/svg-400/rounded/check_circle.svg?raw";
+import i37 from "@material-symbols/svg-400/rounded/check_circle-fill.svg?raw";
+import i38 from "@material-symbols/svg-400/rounded/chevron_left.svg?raw";
+import i39 from "@material-symbols/svg-400/rounded/chevron_left-fill.svg?raw";
+import i40 from "@material-symbols/svg-400/rounded/chevron_right.svg?raw";
+import i41 from "@material-symbols/svg-400/rounded/chevron_right-fill.svg?raw";
+import i42 from "@material-symbols/svg-400/rounded/circle.svg?raw";
+import i43 from "@material-symbols/svg-400/rounded/circle-fill.svg?raw";
+import i44 from "@material-symbols/svg-400/rounded/close.svg?raw";
+import i45 from "@material-symbols/svg-400/rounded/close-fill.svg?raw";
+import i46 from "@material-symbols/svg-400/rounded/cloud_off.svg?raw";
+import i47 from "@material-symbols/svg-400/rounded/cloud_off-fill.svg?raw";
+import i48 from "@material-symbols/svg-400/rounded/code.svg?raw";
+import i49 from "@material-symbols/svg-400/rounded/code-fill.svg?raw";
+import i50 from "@material-symbols/svg-400/rounded/contrast.svg?raw";
+import i51 from "@material-symbols/svg-400/rounded/contrast-fill.svg?raw";
+import i52 from "@material-symbols/svg-400/rounded/cookie.svg?raw";
+import i53 from "@material-symbols/svg-400/rounded/cookie-fill.svg?raw";
+import i54 from "@material-symbols/svg-400/rounded/dark_mode.svg?raw";
+import i55 from "@material-symbols/svg-400/rounded/dark_mode-fill.svg?raw";
+import i56 from "@material-symbols/svg-400/rounded/delete.svg?raw";
+import i57 from "@material-symbols/svg-400/rounded/delete-fill.svg?raw";
+import i58 from "@material-symbols/svg-400/rounded/done_all.svg?raw";
+import i59 from "@material-symbols/svg-400/rounded/done_all-fill.svg?raw";
+import i60 from "@material-symbols/svg-400/rounded/download.svg?raw";
+import i61 from "@material-symbols/svg-400/rounded/download-fill.svg?raw";
+import i62 from "@material-symbols/svg-400/rounded/drag_handle.svg?raw";
+import i63 from "@material-symbols/svg-400/rounded/drag_handle-fill.svg?raw";
+import i64 from "@material-symbols/svg-400/rounded/drag_indicator.svg?raw";
+import i65 from "@material-symbols/svg-400/rounded/drag_indicator-fill.svg?raw";
+import i66 from "@material-symbols/svg-400/rounded/edit.svg?raw";
+import i67 from "@material-symbols/svg-400/rounded/edit-fill.svg?raw";
+import i68 from "@material-symbols/svg-400/rounded/error.svg?raw";
+import i69 from "@material-symbols/svg-400/rounded/error-fill.svg?raw";
+import i70 from "@material-symbols/svg-400/rounded/explore.svg?raw";
+import i71 from "@material-symbols/svg-400/rounded/explore-fill.svg?raw";
+import i72 from "@material-symbols/svg-400/rounded/extension.svg?raw";
+import i73 from "@material-symbols/svg-400/rounded/extension-fill.svg?raw";
+import i74 from "@material-symbols/svg-400/rounded/eyeglasses.svg?raw";
+import i75 from "@material-symbols/svg-400/rounded/eyeglasses-fill.svg?raw";
+import i76 from "@material-symbols/svg-400/rounded/favorite.svg?raw";
+import i77 from "@material-symbols/svg-400/rounded/favorite-fill.svg?raw";
+import i78 from "@material-symbols/svg-400/rounded/filter_list.svg?raw";
+import i79 from "@material-symbols/svg-400/rounded/filter_list-fill.svg?raw";
+import i80 from "@material-symbols/svg-400/rounded/folder.svg?raw";
+import i81 from "@material-symbols/svg-400/rounded/folder-fill.svg?raw";
+import i82 from "@material-symbols/svg-400/rounded/folder_open.svg?raw";
+import i83 from "@material-symbols/svg-400/rounded/folder_open-fill.svg?raw";
+import i84 from "@material-symbols/svg-400/rounded/folder_zip.svg?raw";
+import i85 from "@material-symbols/svg-400/rounded/folder_zip-fill.svg?raw";
+import i86 from "@material-symbols/svg-400/rounded/format_align_center.svg?raw";
+import i87 from "@material-symbols/svg-400/rounded/format_align_center-fill.svg?raw";
+import i88 from "@material-symbols/svg-400/rounded/format_align_justify.svg?raw";
+import i89 from "@material-symbols/svg-400/rounded/format_align_justify-fill.svg?raw";
+import i90 from "@material-symbols/svg-400/rounded/format_align_left.svg?raw";
+import i91 from "@material-symbols/svg-400/rounded/format_align_left-fill.svg?raw";
+import i92 from "@material-symbols/svg-400/rounded/format_align_right.svg?raw";
+import i93 from "@material-symbols/svg-400/rounded/format_align_right-fill.svg?raw";
+import i94 from "@material-symbols/svg-400/rounded/format_list_bulleted.svg?raw";
+import i95 from "@material-symbols/svg-400/rounded/format_list_bulleted-fill.svg?raw";
+import i96 from "@material-symbols/svg-400/rounded/format_size.svg?raw";
+import i97 from "@material-symbols/svg-400/rounded/format_size-fill.svg?raw";
+import i98 from "@material-symbols/svg-400/rounded/fullscreen.svg?raw";
+import i99 from "@material-symbols/svg-400/rounded/fullscreen-fill.svg?raw";
+import i100 from "@material-symbols/svg-400/rounded/fullscreen_exit.svg?raw";
+import i101 from "@material-symbols/svg-400/rounded/fullscreen_exit-fill.svg?raw";
+import i102 from "@material-symbols/svg-400/rounded/group.svg?raw";
+import i103 from "@material-symbols/svg-400/rounded/group-fill.svg?raw";
+import i104 from "@material-symbols/svg-400/rounded/help.svg?raw";
+import i105 from "@material-symbols/svg-400/rounded/help-fill.svg?raw";
+import i106 from "@material-symbols/svg-400/rounded/history.svg?raw";
+import i107 from "@material-symbols/svg-400/rounded/history-fill.svg?raw";
+import i108 from "@material-symbols/svg-400/rounded/hourglass_empty.svg?raw";
+import i109 from "@material-symbols/svg-400/rounded/hourglass_empty-fill.svg?raw";
+import i110 from "@material-symbols/svg-400/rounded/image.svg?raw";
+import i111 from "@material-symbols/svg-400/rounded/image-fill.svg?raw";
+import i112 from "@material-symbols/svg-400/rounded/info.svg?raw";
+import i113 from "@material-symbols/svg-400/rounded/info-fill.svg?raw";
+import i114 from "@material-symbols/svg-400/rounded/ios_share.svg?raw";
+import i115 from "@material-symbols/svg-400/rounded/ios_share-fill.svg?raw";
+import i116 from "@material-symbols/svg-400/rounded/keep.svg?raw";
+import i117 from "@material-symbols/svg-400/rounded/keep-fill.svg?raw";
+import i118 from "@material-symbols/svg-400/rounded/keyboard_arrow_down.svg?raw";
+import i119 from "@material-symbols/svg-400/rounded/keyboard_arrow_down-fill.svg?raw";
+import i120 from "@material-symbols/svg-400/rounded/keyboard_arrow_up.svg?raw";
+import i121 from "@material-symbols/svg-400/rounded/keyboard_arrow_up-fill.svg?raw";
+import i122 from "@material-symbols/svg-400/rounded/keyboard_double_arrow_up.svg?raw";
+import i123 from "@material-symbols/svg-400/rounded/keyboard_double_arrow_up-fill.svg?raw";
+import i124 from "@material-symbols/svg-400/rounded/label.svg?raw";
+import i125 from "@material-symbols/svg-400/rounded/label-fill.svg?raw";
+import i126 from "@material-symbols/svg-400/rounded/language.svg?raw";
+import i127 from "@material-symbols/svg-400/rounded/language-fill.svg?raw";
+import i128 from "@material-symbols/svg-400/rounded/light_mode.svg?raw";
+import i129 from "@material-symbols/svg-400/rounded/light_mode-fill.svg?raw";
+import i130 from "@material-symbols/svg-400/rounded/lightbulb.svg?raw";
+import i131 from "@material-symbols/svg-400/rounded/lightbulb-fill.svg?raw";
+import i132 from "@material-symbols/svg-400/rounded/line_weight.svg?raw";
+import i133 from "@material-symbols/svg-400/rounded/line_weight-fill.svg?raw";
+import i134 from "@material-symbols/svg-400/rounded/list.svg?raw";
+import i135 from "@material-symbols/svg-400/rounded/list-fill.svg?raw";
+import i136 from "@material-symbols/svg-400/rounded/local_fire_department.svg?raw";
+import i137 from "@material-symbols/svg-400/rounded/local_fire_department-fill.svg?raw";
+import i138 from "@material-symbols/svg-400/rounded/local_library.svg?raw";
+import i139 from "@material-symbols/svg-400/rounded/local_library-fill.svg?raw";
+import i140 from "@material-symbols/svg-400/rounded/lock.svg?raw";
+import i141 from "@material-symbols/svg-400/rounded/lock-fill.svg?raw";
+import i142 from "@material-symbols/svg-400/rounded/manage_search.svg?raw";
+import i143 from "@material-symbols/svg-400/rounded/manage_search-fill.svg?raw";
+import i144 from "@material-symbols/svg-400/rounded/menu_book.svg?raw";
+import i145 from "@material-symbols/svg-400/rounded/menu_book-fill.svg?raw";
+import i146 from "@material-symbols/svg-400/rounded/more_horiz.svg?raw";
+import i147 from "@material-symbols/svg-400/rounded/more_horiz-fill.svg?raw";
+import i148 from "@material-symbols/svg-400/rounded/more_vert.svg?raw";
+import i149 from "@material-symbols/svg-400/rounded/more_vert-fill.svg?raw";
+import i150 from "@material-symbols/svg-400/rounded/my_location.svg?raw";
+import i151 from "@material-symbols/svg-400/rounded/my_location-fill.svg?raw";
+import i152 from "@material-symbols/svg-400/rounded/new_label.svg?raw";
+import i153 from "@material-symbols/svg-400/rounded/new_label-fill.svg?raw";
+import i154 from "@material-symbols/svg-400/rounded/open_in_new.svg?raw";
+import i155 from "@material-symbols/svg-400/rounded/open_in_new-fill.svg?raw";
+import i156 from "@material-symbols/svg-400/rounded/padding.svg?raw";
+import i157 from "@material-symbols/svg-400/rounded/padding-fill.svg?raw";
+import i158 from "@material-symbols/svg-400/rounded/palette.svg?raw";
+import i159 from "@material-symbols/svg-400/rounded/palette-fill.svg?raw";
+import i160 from "@material-symbols/svg-400/rounded/pause.svg?raw";
+import i161 from "@material-symbols/svg-400/rounded/pause-fill.svg?raw";
+import i162 from "@material-symbols/svg-400/rounded/play_arrow.svg?raw";
+import i163 from "@material-symbols/svg-400/rounded/play_arrow-fill.svg?raw";
+import i164 from "@material-symbols/svg-400/rounded/playlist_play.svg?raw";
+import i165 from "@material-symbols/svg-400/rounded/playlist_play-fill.svg?raw";
+import i166 from "@material-symbols/svg-400/rounded/public.svg?raw";
+import i167 from "@material-symbols/svg-400/rounded/public-fill.svg?raw";
+import i168 from "@material-symbols/svg-400/rounded/query_stats.svg?raw";
+import i169 from "@material-symbols/svg-400/rounded/query_stats-fill.svg?raw";
+import i170 from "@material-symbols/svg-400/rounded/radio_button_unchecked.svg?raw";
+import i171 from "@material-symbols/svg-400/rounded/radio_button_unchecked-fill.svg?raw";
+import i172 from "@material-symbols/svg-400/rounded/refresh.svg?raw";
+import i173 from "@material-symbols/svg-400/rounded/refresh-fill.svg?raw";
+import i174 from "@material-symbols/svg-400/rounded/release_alert.svg?raw";
+import i175 from "@material-symbols/svg-400/rounded/release_alert-fill.svg?raw";
+import i176 from "@material-symbols/svg-400/rounded/remove.svg?raw";
+import i177 from "@material-symbols/svg-400/rounded/remove-fill.svg?raw";
+import i178 from "@material-symbols/svg-400/rounded/remove_done.svg?raw";
+import i179 from "@material-symbols/svg-400/rounded/remove_done-fill.svg?raw";
+import i180 from "@material-symbols/svg-400/rounded/restart_alt.svg?raw";
+import i181 from "@material-symbols/svg-400/rounded/restart_alt-fill.svg?raw";
+import i182 from "@material-symbols/svg-400/rounded/schedule.svg?raw";
+import i183 from "@material-symbols/svg-400/rounded/schedule-fill.svg?raw";
+import i184 from "@material-symbols/svg-400/rounded/search.svg?raw";
+import i185 from "@material-symbols/svg-400/rounded/search-fill.svg?raw";
+import i186 from "@material-symbols/svg-400/rounded/security.svg?raw";
+import i187 from "@material-symbols/svg-400/rounded/security-fill.svg?raw";
+import i188 from "@material-symbols/svg-400/rounded/select_all.svg?raw";
+import i189 from "@material-symbols/svg-400/rounded/select_all-fill.svg?raw";
+import i190 from "@material-symbols/svg-400/rounded/settings.svg?raw";
+import i191 from "@material-symbols/svg-400/rounded/settings-fill.svg?raw";
+import i192 from "@material-symbols/svg-400/rounded/settings_backup_restore.svg?raw";
+import i193 from "@material-symbols/svg-400/rounded/settings_backup_restore-fill.svg?raw";
+import i194 from "@material-symbols/svg-400/rounded/share.svg?raw";
+import i195 from "@material-symbols/svg-400/rounded/share-fill.svg?raw";
+import i196 from "@material-symbols/svg-400/rounded/shuffle.svg?raw";
+import i197 from "@material-symbols/svg-400/rounded/shuffle-fill.svg?raw";
+import i198 from "@material-symbols/svg-400/rounded/skip_next.svg?raw";
+import i199 from "@material-symbols/svg-400/rounded/skip_next-fill.svg?raw";
+import i200 from "@material-symbols/svg-400/rounded/skip_previous.svg?raw";
+import i201 from "@material-symbols/svg-400/rounded/skip_previous-fill.svg?raw";
+import i202 from "@material-symbols/svg-400/rounded/sort.svg?raw";
+import i203 from "@material-symbols/svg-400/rounded/sort-fill.svg?raw";
+import i204 from "@material-symbols/svg-400/rounded/sort_by_alpha.svg?raw";
+import i205 from "@material-symbols/svg-400/rounded/sort_by_alpha-fill.svg?raw";
+import i206 from "@material-symbols/svg-400/rounded/sticky_note_2.svg?raw";
+import i207 from "@material-symbols/svg-400/rounded/sticky_note_2-fill.svg?raw";
+import i208 from "@material-symbols/svg-400/rounded/storage.svg?raw";
+import i209 from "@material-symbols/svg-400/rounded/storage-fill.svg?raw";
+import i210 from "@material-symbols/svg-400/rounded/swap_vert.svg?raw";
+import i211 from "@material-symbols/svg-400/rounded/swap_vert-fill.svg?raw";
+import i212 from "@material-symbols/svg-400/rounded/sync.svg?raw";
+import i213 from "@material-symbols/svg-400/rounded/sync-fill.svg?raw";
+import i214 from "@material-symbols/svg-400/rounded/text_fields.svg?raw";
+import i215 from "@material-symbols/svg-400/rounded/text_fields-fill.svg?raw";
+import i216 from "@material-symbols/svg-400/rounded/travel_explore.svg?raw";
+import i217 from "@material-symbols/svg-400/rounded/travel_explore-fill.svg?raw";
+import i218 from "@material-symbols/svg-400/rounded/tune.svg?raw";
+import i219 from "@material-symbols/svg-400/rounded/tune-fill.svg?raw";
+import i220 from "@material-symbols/svg-400/rounded/update.svg?raw";
+import i221 from "@material-symbols/svg-400/rounded/update-fill.svg?raw";
+import i222 from "@material-symbols/svg-400/rounded/upload.svg?raw";
+import i223 from "@material-symbols/svg-400/rounded/upload-fill.svg?raw";
+import i224 from "@material-symbols/svg-400/rounded/vertical_align_bottom.svg?raw";
+import i225 from "@material-symbols/svg-400/rounded/vertical_align_bottom-fill.svg?raw";
+import i226 from "@material-symbols/svg-400/rounded/vertical_align_top.svg?raw";
+import i227 from "@material-symbols/svg-400/rounded/vertical_align_top-fill.svg?raw";
+import i228 from "@material-symbols/svg-400/rounded/visibility.svg?raw";
+import i229 from "@material-symbols/svg-400/rounded/visibility-fill.svg?raw";
+import i230 from "@material-symbols/svg-400/rounded/visibility_off.svg?raw";
+import i231 from "@material-symbols/svg-400/rounded/visibility_off-fill.svg?raw";
+import i232 from "@material-symbols/svg-400/rounded/volunteer_activism.svg?raw";
+import i233 from "@material-symbols/svg-400/rounded/volunteer_activism-fill.svg?raw";
+import i234 from "@material-symbols/svg-400/rounded/wallpaper.svg?raw";
+import i235 from "@material-symbols/svg-400/rounded/wallpaper-fill.svg?raw";
+import i236 from "@material-symbols/svg-400/rounded/warning.svg?raw";
+import i237 from "@material-symbols/svg-400/rounded/warning-fill.svg?raw";
+import i238 from "@material-symbols/svg-400/rounded/width_normal.svg?raw";
+import i239 from "@material-symbols/svg-400/rounded/width_normal-fill.svg?raw";
+import i240 from "@material-symbols/svg-400/rounded/wifi.svg?raw";
+import i241 from "@material-symbols/svg-400/rounded/wifi-fill.svg?raw";
+import i242 from "@material-symbols/svg-400/rounded/zoom_in.svg?raw";
+import i243 from "@material-symbols/svg-400/rounded/zoom_in-fill.svg?raw";
 
 export const ICONS: Record<string, string> = {
   "add": i0,
@@ -198,168 +262,232 @@ export const ICONS: Record<string, string> = {
   "auto_stories-fill": i13,
   "battery_5_bar": i14,
   "battery_5_bar-fill": i15,
-  "battery_full": i16,
-  "battery_full-fill": i17,
-  "bookmark": i18,
-  "bookmark-fill": i19,
-  "bug_report": i20,
-  "bug_report-fill": i21,
-  "cancel": i22,
-  "cancel-fill": i23,
-  "category": i24,
-  "category-fill": i25,
-  "check": i26,
-  "check-fill": i27,
-  "check_circle": i28,
-  "check_circle-fill": i29,
-  "chevron_left": i30,
-  "chevron_left-fill": i31,
-  "chevron_right": i32,
-  "chevron_right-fill": i33,
-  "circle": i34,
-  "circle-fill": i35,
-  "close": i36,
-  "close-fill": i37,
-  "code": i38,
-  "code-fill": i39,
-  "contrast": i40,
-  "contrast-fill": i41,
-  "dark_mode": i42,
-  "dark_mode-fill": i43,
-  "delete": i44,
-  "delete-fill": i45,
-  "done_all": i46,
-  "done_all-fill": i47,
-  "download": i48,
-  "download-fill": i49,
-  "drag_indicator": i50,
-  "drag_indicator-fill": i51,
-  "edit": i52,
-  "edit-fill": i53,
-  "error": i54,
-  "error-fill": i55,
-  "explore": i56,
-  "explore-fill": i57,
-  "extension": i58,
-  "extension-fill": i59,
-  "favorite": i60,
-  "favorite-fill": i61,
-  "filter_list": i62,
-  "filter_list-fill": i63,
-  "folder": i64,
-  "folder-fill": i65,
-  "format_align_center": i66,
-  "format_align_center-fill": i67,
-  "format_align_justify": i68,
-  "format_align_justify-fill": i69,
-  "format_align_left": i70,
-  "format_align_left-fill": i71,
-  "format_align_right": i72,
-  "format_align_right-fill": i73,
-  "format_list_bulleted": i74,
-  "format_list_bulleted-fill": i75,
-  "format_size": i76,
-  "format_size-fill": i77,
-  "fullscreen": i78,
-  "fullscreen-fill": i79,
-  "fullscreen_exit": i80,
-  "fullscreen_exit-fill": i81,
-  "history": i82,
-  "history-fill": i83,
-  "info": i84,
-  "info-fill": i85,
-  "keyboard_arrow_down": i86,
-  "keyboard_arrow_down-fill": i87,
-  "keyboard_arrow_up": i88,
-  "keyboard_arrow_up-fill": i89,
-  "keyboard_double_arrow_up": i90,
-  "keyboard_double_arrow_up-fill": i91,
-  "label": i92,
-  "label-fill": i93,
-  "language": i94,
-  "language-fill": i95,
-  "light_mode": i96,
-  "light_mode-fill": i97,
-  "lightbulb": i98,
-  "lightbulb-fill": i99,
-  "line_weight": i100,
-  "line_weight-fill": i101,
-  "list": i102,
-  "list-fill": i103,
-  "local_fire_department": i104,
-  "local_fire_department-fill": i105,
-  "local_library": i106,
-  "local_library-fill": i107,
-  "lock": i108,
-  "lock-fill": i109,
-  "menu_book": i110,
-  "menu_book-fill": i111,
-  "more_horiz": i112,
-  "more_horiz-fill": i113,
-  "more_vert": i114,
-  "more_vert-fill": i115,
-  "my_location": i116,
-  "my_location-fill": i117,
-  "new_label": i118,
-  "new_label-fill": i119,
-  "open_in_new": i120,
-  "open_in_new-fill": i121,
-  "padding": i122,
-  "padding-fill": i123,
-  "palette": i124,
-  "palette-fill": i125,
-  "play_arrow": i126,
-  "play_arrow-fill": i127,
-  "public": i128,
-  "public-fill": i129,
-  "radio_button_unchecked": i130,
-  "radio_button_unchecked-fill": i131,
-  "refresh": i132,
-  "refresh-fill": i133,
-  "release_alert": i134,
-  "release_alert-fill": i135,
-  "remove_done": i136,
-  "remove_done-fill": i137,
-  "restart_alt": i138,
-  "restart_alt-fill": i139,
-  "schedule": i140,
-  "schedule-fill": i141,
-  "search": i142,
-  "search-fill": i143,
-  "select_all": i144,
-  "select_all-fill": i145,
-  "settings": i146,
-  "settings-fill": i147,
-  "settings_backup_restore": i148,
-  "settings_backup_restore-fill": i149,
-  "skip_next": i150,
-  "skip_next-fill": i151,
-  "skip_previous": i152,
-  "skip_previous-fill": i153,
-  "sort": i154,
-  "sort-fill": i155,
-  "sync": i156,
-  "sync-fill": i157,
-  "text_fields": i158,
-  "text_fields-fill": i159,
-  "travel_explore": i160,
-  "travel_explore-fill": i161,
-  "tune": i162,
-  "tune-fill": i163,
-  "update": i164,
-  "update-fill": i165,
-  "upload": i166,
-  "upload-fill": i167,
-  "vertical_align_top": i168,
-  "vertical_align_top-fill": i169,
-  "visibility": i170,
-  "visibility-fill": i171,
-  "visibility_off": i172,
-  "visibility_off-fill": i173,
-  "warning": i174,
-  "warning-fill": i175,
-  "width_normal": i176,
-  "width_normal-fill": i177,
-  "zoom_in": i178,
-  "zoom_in-fill": i179,
+  "battery_alert": i16,
+  "battery_alert-fill": i17,
+  "battery_full": i18,
+  "battery_full-fill": i19,
+  "bookmark": i20,
+  "bookmark-fill": i21,
+  "bug_report": i22,
+  "bug_report-fill": i23,
+  "burst_mode": i24,
+  "burst_mode-fill": i25,
+  "calendar_month": i26,
+  "calendar_month-fill": i27,
+  "call_split": i28,
+  "call_split-fill": i29,
+  "cancel": i30,
+  "cancel-fill": i31,
+  "category": i32,
+  "category-fill": i33,
+  "check": i34,
+  "check-fill": i35,
+  "check_circle": i36,
+  "check_circle-fill": i37,
+  "chevron_left": i38,
+  "chevron_left-fill": i39,
+  "chevron_right": i40,
+  "chevron_right-fill": i41,
+  "circle": i42,
+  "circle-fill": i43,
+  "close": i44,
+  "close-fill": i45,
+  "cloud_off": i46,
+  "cloud_off-fill": i47,
+  "code": i48,
+  "code-fill": i49,
+  "contrast": i50,
+  "contrast-fill": i51,
+  "cookie": i52,
+  "cookie-fill": i53,
+  "dark_mode": i54,
+  "dark_mode-fill": i55,
+  "delete": i56,
+  "delete-fill": i57,
+  "done_all": i58,
+  "done_all-fill": i59,
+  "download": i60,
+  "download-fill": i61,
+  "drag_handle": i62,
+  "drag_handle-fill": i63,
+  "drag_indicator": i64,
+  "drag_indicator-fill": i65,
+  "edit": i66,
+  "edit-fill": i67,
+  "error": i68,
+  "error-fill": i69,
+  "explore": i70,
+  "explore-fill": i71,
+  "extension": i72,
+  "extension-fill": i73,
+  "eyeglasses": i74,
+  "eyeglasses-fill": i75,
+  "favorite": i76,
+  "favorite-fill": i77,
+  "filter_list": i78,
+  "filter_list-fill": i79,
+  "folder": i80,
+  "folder-fill": i81,
+  "folder_open": i82,
+  "folder_open-fill": i83,
+  "folder_zip": i84,
+  "folder_zip-fill": i85,
+  "format_align_center": i86,
+  "format_align_center-fill": i87,
+  "format_align_justify": i88,
+  "format_align_justify-fill": i89,
+  "format_align_left": i90,
+  "format_align_left-fill": i91,
+  "format_align_right": i92,
+  "format_align_right-fill": i93,
+  "format_list_bulleted": i94,
+  "format_list_bulleted-fill": i95,
+  "format_size": i96,
+  "format_size-fill": i97,
+  "fullscreen": i98,
+  "fullscreen-fill": i99,
+  "fullscreen_exit": i100,
+  "fullscreen_exit-fill": i101,
+  "group": i102,
+  "group-fill": i103,
+  "help": i104,
+  "help-fill": i105,
+  "history": i106,
+  "history-fill": i107,
+  "hourglass_empty": i108,
+  "hourglass_empty-fill": i109,
+  "image": i110,
+  "image-fill": i111,
+  "info": i112,
+  "info-fill": i113,
+  "ios_share": i114,
+  "ios_share-fill": i115,
+  "keep": i116,
+  "keep-fill": i117,
+  "keyboard_arrow_down": i118,
+  "keyboard_arrow_down-fill": i119,
+  "keyboard_arrow_up": i120,
+  "keyboard_arrow_up-fill": i121,
+  "keyboard_double_arrow_up": i122,
+  "keyboard_double_arrow_up-fill": i123,
+  "label": i124,
+  "label-fill": i125,
+  "language": i126,
+  "language-fill": i127,
+  "light_mode": i128,
+  "light_mode-fill": i129,
+  "lightbulb": i130,
+  "lightbulb-fill": i131,
+  "line_weight": i132,
+  "line_weight-fill": i133,
+  "list": i134,
+  "list-fill": i135,
+  "local_fire_department": i136,
+  "local_fire_department-fill": i137,
+  "local_library": i138,
+  "local_library-fill": i139,
+  "lock": i140,
+  "lock-fill": i141,
+  "manage_search": i142,
+  "manage_search-fill": i143,
+  "menu_book": i144,
+  "menu_book-fill": i145,
+  "more_horiz": i146,
+  "more_horiz-fill": i147,
+  "more_vert": i148,
+  "more_vert-fill": i149,
+  "my_location": i150,
+  "my_location-fill": i151,
+  "new_label": i152,
+  "new_label-fill": i153,
+  "open_in_new": i154,
+  "open_in_new-fill": i155,
+  "padding": i156,
+  "padding-fill": i157,
+  "palette": i158,
+  "palette-fill": i159,
+  "pause": i160,
+  "pause-fill": i161,
+  "play_arrow": i162,
+  "play_arrow-fill": i163,
+  "playlist_play": i164,
+  "playlist_play-fill": i165,
+  "public": i166,
+  "public-fill": i167,
+  "query_stats": i168,
+  "query_stats-fill": i169,
+  "radio_button_unchecked": i170,
+  "radio_button_unchecked-fill": i171,
+  "refresh": i172,
+  "refresh-fill": i173,
+  "release_alert": i174,
+  "release_alert-fill": i175,
+  "remove": i176,
+  "remove-fill": i177,
+  "remove_done": i178,
+  "remove_done-fill": i179,
+  "restart_alt": i180,
+  "restart_alt-fill": i181,
+  "schedule": i182,
+  "schedule-fill": i183,
+  "search": i184,
+  "search-fill": i185,
+  "security": i186,
+  "security-fill": i187,
+  "select_all": i188,
+  "select_all-fill": i189,
+  "settings": i190,
+  "settings-fill": i191,
+  "settings_backup_restore": i192,
+  "settings_backup_restore-fill": i193,
+  "share": i194,
+  "share-fill": i195,
+  "shuffle": i196,
+  "shuffle-fill": i197,
+  "skip_next": i198,
+  "skip_next-fill": i199,
+  "skip_previous": i200,
+  "skip_previous-fill": i201,
+  "sort": i202,
+  "sort-fill": i203,
+  "sort_by_alpha": i204,
+  "sort_by_alpha-fill": i205,
+  "sticky_note_2": i206,
+  "sticky_note_2-fill": i207,
+  "storage": i208,
+  "storage-fill": i209,
+  "swap_vert": i210,
+  "swap_vert-fill": i211,
+  "sync": i212,
+  "sync-fill": i213,
+  "text_fields": i214,
+  "text_fields-fill": i215,
+  "travel_explore": i216,
+  "travel_explore-fill": i217,
+  "tune": i218,
+  "tune-fill": i219,
+  "update": i220,
+  "update-fill": i221,
+  "upload": i222,
+  "upload-fill": i223,
+  "vertical_align_bottom": i224,
+  "vertical_align_bottom-fill": i225,
+  "vertical_align_top": i226,
+  "vertical_align_top-fill": i227,
+  "visibility": i228,
+  "visibility-fill": i229,
+  "visibility_off": i230,
+  "visibility_off-fill": i231,
+  "volunteer_activism": i232,
+  "volunteer_activism-fill": i233,
+  "wallpaper": i234,
+  "wallpaper-fill": i235,
+  "warning": i236,
+  "warning-fill": i237,
+  "width_normal": i238,
+  "width_normal-fill": i239,
+  "wifi": i240,
+  "wifi-fill": i241,
+  "zoom_in": i242,
+  "zoom_in-fill": i243,
 };

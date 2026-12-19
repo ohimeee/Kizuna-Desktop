@@ -241,8 +241,10 @@ private suspend fun handle(reg: ExtensionRegistry, method: String, p: JsonObject
             val source = reg.sources.of(p)
             val outFile = File(p.str("out"))
             outFile.parentFile?.mkdirs()
+            // A reader page's own URL comes along: some sources build the request from both (MangaDex).
+            val pageUrl = (p["pageUrl"] as? JsonPrimitive)?.takeIf { it.isString }?.content.orEmpty()
             val response = if (source is HttpSource) {
-                source.getImage(Page(0, imageUrl = p.str("url")))
+                source.getImage(Page(0, pageUrl, imageUrl = p.str("url")))
             } else {
                 Injekt.get<NetworkHelper>().client.newCall(okhttp3.Request.Builder().url(p.str("url")).build()).execute()
             }

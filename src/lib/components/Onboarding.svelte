@@ -9,17 +9,21 @@
   import { mangaEngine } from "$lib/mangaEngine.svelte";
   import { onboarding } from "$lib/onboarding.svelte";
   import { onMount } from "svelte";
+  import { isMobile } from "$lib/platform";
 
+  // iOS keeps downloads in the app's own storage, so there's no folder to choose there.
   const STEPS = [
-    { title: "Make it yours", icon: "palette" },
-    { title: "Where downloads go", icon: "folder" },
-    { title: "Get started", icon: "explore" },
-  ];
+    { id: "theme", title: "Make it yours", icon: "palette" },
+    { id: "downloads", title: "Where downloads go", icon: "folder" },
+    { id: "start", title: "Get started", icon: "explore" },
+  ].filter((s) => !(isMobile && s.id === "downloads"));
   let step = $state(0);
   let direction = $state(1);
   const last = $derived(step === STEPS.length - 1);
+  const current = $derived(STEPS[step].id);
 
   onMount(() => {
+    if (isMobile) return;
     downloadLocation.refresh();
     mangaEngine.refresh();
   });
@@ -68,9 +72,9 @@
     <div class="body">
       {#key step}
         <div class="pane" style:--from="{direction * 32}px">
-          {#if step === 0}
+          {#if current === "theme"}
             <ThemePicker columns={96} />
-          {:else if step === 1}
+          {:else if current === "downloads"}
             <p class="body-medium">
               Kizuna saves chapters you download here, one folder per title. A folder on a roomier drive is a good
               idea if you download a lot of manga.
@@ -93,7 +97,7 @@
               <div class="choice">
                 <Icon name="settings_backup_restore" size={28} />
                 <div class="choice-text">
-                  <span class="title-medium">Coming from the phone?</span>
+                  <span class="title-medium">{isMobile ? "Coming from Android?" : "Coming from the phone?"}</span>
                   <span class="body-small muted">Import a backup from Kizuna on Android (Settings → Data and storage → Create backup). Your library, progress, history and manga repos come across.</span>
                 </div>
                 <button class="btn tonal" disabled={backupImport.importing} onclick={() => backupImport.pick()}>{backupImport.importing ? "Importing…" : "Import backup"}</button>
@@ -106,6 +110,7 @@
                 </div>
                 <button class="btn tonal" onclick={() => finish("/browse")}>Open Browse</button>
               </div>
+              {#if !isMobile}
               <div class="choice">
                 <Icon name="auto_stories" size={28} />
                 <div class="choice-text">
@@ -128,6 +133,7 @@
                   <button class="btn tonal" onclick={() => mangaEngine.install()}>Enable manga</button>
                 {/if}
               </div>
+              {/if}
             </div>
           {/if}
         </div>
@@ -206,4 +212,20 @@
   .grow { flex: 1; }
   @keyframes slide { from { opacity: 0; transform: translateX(var(--from)); } to { opacity: 1; transform: none; } }
   @keyframes fade { from { opacity: 0; } }
+  /* Phones: full screen inside the safe areas; the stepper names only the current step. */
+  @media (max-width: 600px) {
+    .backdrop {
+      padding: calc(12px + var(--safe-top)) 12px calc(12px + var(--safe-bottom));
+    }
+    .card { height: 100%; }
+    header { padding: 20px 20px 4px; }
+    .logo { width: 44px; height: 44px; }
+    .steps { padding: 12px 20px; }
+    .step:not(.on) .label-large { display: none; }
+    .body { margin: 4px 12px; }
+    /* icon + text on one row, the action underneath at full width */
+    .choice { flex-wrap: wrap; }
+    .choice-text { flex: 1 1 calc(100% - 48px); }
+    .choice > .btn { flex: 1 1 100%; }
+  }
 </style>

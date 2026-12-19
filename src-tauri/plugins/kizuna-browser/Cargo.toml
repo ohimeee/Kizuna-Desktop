@@ -1,0 +1,15 @@
+[package]
+name = "tauri-plugin-kizuna-browser"
+version = "0.1.0"
+edition = "2024"
+description = "iOS page for fetching Cloudflare-protected sites through a real WKWebView (Kizuna)"
+links = "tauri-plugin-kizuna-browser"
+publish = false
+
+[dependencies]
+tauri = { version = "2", features = ["wry"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[build-dependencies]
+tauri-plugin = { version = "2", features = ["build"] }

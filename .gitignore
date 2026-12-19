@@ -13,4 +13,11 @@ vite.config.ts.timestamp-*
 # Local notes for Claude Code (kept out of the public repo)
 CLAUDE.md
 .claude/
+preview-out/
 HANDOFF.md
+
+# Gradle caches in the plugin builds
+.gradle/
+
+# Phone benchmark results and recordings
+scripts/bench/results/

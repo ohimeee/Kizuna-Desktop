@@ -1,10 +1,14 @@
 <script lang="ts">
+  import { goBack } from "$lib/androidBack";
   // Statistics: library numbers, screen time, the reading-activity calendar and top lists.
   import { onMount } from "svelte";
   import Icon from "$lib/components/Icon.svelte";
   import { flushUsage } from "$lib/usage.svelte";
   import { loadStats, usageTotal, CAL_WEEKS_MAX, MIN_WEEKS, type StatsView } from "$lib/statsView";
   import { calendar, duration, level, niceMinutes } from "$lib/stats";
+  import { isMobile } from "$lib/platform";
+
+  const device = isMobile ? "this device" : "this PC";
 
   let v = $state<StatsView | null>(null);
   let error = $state<string | null>(null);
@@ -37,6 +41,8 @@
   const CELL = 20, GAP = 4, LABELS = 42 + 36; // day labels + the card's padding
   let calWidth = $state(0);
   const weeks = $derived(Math.max(MIN_WEEKS, Math.min(CAL_WEEKS_MAX, Math.floor((calWidth - LABELS + GAP) / (CELL + GAP)))));
+  // phones can't fit MIN_WEEKS at full size: shrink the squares instead of running off the card
+  const cell = $derived(calWidth ? Math.max(10, Math.min(CELL, Math.floor((calWidth - LABELS + GAP) / weeks - GAP))) : CELL);
   const cal = $derived(v ? calendar(v.counts, weeks, new Date()) : null);
   const calChapters = $derived(cal ? cal.weeks.flat().reduce((a, c) => a + c.count, 0) : 0);
   const periodLabel = $derived(weeks >= 52 ? "12 months" : `${Math.max(3, Math.round(weeks / 4.35))} months`);
@@ -45,7 +51,7 @@
 
 <div class="screen">
   <header class="top-bar">
-    <a class="icon-btn" href="/more" title="Back"><Icon name="arrow_back" /></a>
+    <button class="icon-btn" title="Back" onclick={goBack}><Icon name="arrow_back" /></button>
     <h1>Statistics</h1>
   </header>
 
@@ -64,7 +70,7 @@
             <div class="tile"><span class="tl">Chapters read</span><span class="tv">{n(lib.chaptersRead)}</span><span class="ts">in your library</span></div>
             <div class="tile"><span class="tl">Unread</span><span class="tv">{n(lib.unread)}</span><span class="ts">waiting for you</span></div>
             <div class="tile"><span class="tl">Finished</span><span class="tv">{n(lib.finished)}</span><span class="ts">series read to the end</span></div>
-            <div class="tile"><span class="tl">Downloaded</span><span class="tv">{n(lib.downloaded)}</span><span class="ts">chapters on this PC</span></div>
+            <div class="tile"><span class="tl">Downloaded</span><span class="tv">{n(lib.downloaded)}</span><span class="ts">chapters on {device}</span></div>
             <div class="tile"><span class="tl">Bookmarked</span><span class="tv">{n(lib.bookmarked)}</span><span class="ts">chapters</span></div>
           </div>
         </section>
@@ -112,7 +118,7 @@
                         {#if d.manga}<i class="c-manga" style:flex={d.manga}></i>{/if}
                         {#if d.novel}<i class="c-novel" style:flex={d.novel}></i>{/if}
                       </div>
-                      <span class="xl" class:today={i === v.usage.length - 1}>{i === v.usage.length - 1 ? "Today" : Number(d.day.slice(8))}</span>
+                      <span class="xl" class:today={i === v.usage.length - 1}>{#if i === v.usage.length - 1}<span class="wide">Today</span><span class="narrow">{Number(d.day.slice(8))}</span>{:else}{Number(d.day.slice(8))}{/if}</span>
                     </div>
                   {/each}
                 </div>
@@ -125,7 +131,7 @@
                 <span><i class="c-other"></i>Browsing &amp; library <b>{duration(period.other)}</b></span>
               </div>
             {/if}
-            <p class="body-small muted note">Counted while Kizuna is in front and in use, and only on this PC. Incognito pauses it.</p>
+            <p class="body-small muted note">Counted while Kizuna is in front and in use, and only on {device}. Incognito pauses it.</p>
           </div>
         </section>
 
@@ -133,7 +139,7 @@
           <h2 class="label-large">Activity · last {periodLabel}</h2>
           <div class="card" bind:clientWidth={calWidth}>
             {#if cal}
-            <div class="cal" style:--weeks={weeks} style:--cell="{CELL}px">
+            <div class="cal" style:--weeks={weeks} style:--cell="{cell}px">
               <div class="months">{#each cal.months as m}<span style:grid-column={m.col + 1}>{m.label}</span>{/each}</div>
               <div class="wd"><span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span></div>
               <div class="heat">
@@ -147,7 +153,7 @@
             </div>
             {/if}
             <div class="under">
-              <span class="body-small muted">Each square is a day; hover one to see how many chapters you read.</span>
+              <span class="body-small muted">{isMobile ? "Each square is a day; darker means more chapters read." : "Each square is a day; hover one to see how many chapters you read."}</span>
               <span class="legend">Less <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> More</span>
             </div>
             <div class="facts">
@@ -224,12 +230,21 @@
   .plot { position: relative; }
   .gridlines { position: absolute; inset: 0 0 22px 0; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
   .gridlines i { display: block; border-top: 1px solid var(--outline-variant); opacity: 0.5; }
-  .cols { position: relative; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 6px; height: 182px; align-items: end; }
+  .cols { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; height: 182px; align-items: end; }
   .col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%; }
   .stack { display: flex; flex-direction: column; gap: 2px; width: min(24px, 70%); min-height: 0; max-height: 160px; border-radius: 4px 4px 0 0; overflow: hidden; }
   .stack i { display: block; min-height: 2px; }
   .xl { font-size: 11px; color: var(--on-surface-variant); height: 16px; }
   .xl.today { color: var(--on-surface); font-weight: 600; }
+  .xl .narrow { display: none; }
+  /* phones: 14 columns need tighter spacing, and "Today" would run into its neighbours */
+  @media (max-width: 600px) {
+    .content { padding: 0 16px 32px; }
+    .chart { grid-template-columns: 40px 1fr; gap: 6px; }
+    .cols { gap: 3px; }
+    .xl .wide { display: none; }
+    .xl .narrow { display: inline; }
+  }
 
   /* activity calendar: one hue, light to dark */
   .cal { display: grid; grid-template-columns: 34px auto; justify-content: start; gap: 6px 8px; }

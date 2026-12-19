@@ -5,16 +5,22 @@
 //! talks to a real browser with its own cookies. When Cloudflare wants a human check, the window
 //! is shown so the user can solve it, then hidden again. The pass is kept in the WebView2
 //! profile, shared with the main window, so covers from that site load there too.
+//!
+//! On iOS the page is a WKWebView from the `kizuna-browser` plugin (plugins/kizuna-browser),
+//! shown as a sheet for the check. The logic below only talks to a [`PageOps`].
 
 use std::collections::HashSet;
-use std::sync::{LazyLock, Mutex, OnceLock, mpsc};
+use std::sync::{LazyLock, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result, anyhow, bail};
 use serde::Deserialize;
-use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use tauri::AppHandle;
+#[cfg(desktop)]
+use tauri::{Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 use url::Url;
 
+#[cfg(desktop)]
 const LABEL: &str = "browser";
 /// How long the user gets to solve a check.
 const SOLVE_TIMEOUT: Duration = Duration::from_secs(180);
@@ -30,6 +36,34 @@ static LOCK: Mutex<()> = Mutex::new(());
 /// Hosts that answered the plain client with a Cloudflare check: later requests go straight
 /// to the browser.
 static HOSTS: LazyLock<Mutex<HashSet<String>>> = LazyLock::new(Default::default);
+/// Origins whose pages the site sends to another origin (old -> new), learned from redirects.
+static MOVED: LazyLock<Mutex<std::collections::HashMap<String, String>>> = LazyLock::new(Default::default);
+
+/// After loading an address of `origin`: if the page ended up on another origin (a redirect),
+/// remembers the move and returns the same address on the new origin, plus that origin.
+fn follow_move(w: &Page, target: &Url, origin: &str) -> Option<(Url, String)> {
+    let at = Url::parse(&state(w).ok()?.href).ok()?;
+    if at.origin() == target.origin() || !matches!(at.scheme(), "https" | "http") {
+        return None;
+    }
+    let to = at.origin().ascii_serialization();
+    let mut moved = MOVED.lock().unwrap_or_else(|e| e.into_inner());
+    if moved.contains_key(&to) {
+        return None; // A -> B -> A: don't loop
+    }
+    moved.insert(origin.to_string(), to.clone());
+    Some((moved_url(target, &to)?, to))
+}
+
+/// `url` with its scheme, host and port taken from `origin` ("https://www.example.com").
+fn moved_url(url: &Url, origin: &str) -> Option<Url> {
+    let o = Url::parse(origin).ok()?;
+    let mut u = url.clone();
+    u.set_scheme(o.scheme()).ok()?;
+    u.set_host(o.host_str()).ok()?;
+    u.set_port(o.port()).ok()?;
+    Some(u)
+}
 
 pub fn init(app: AppHandle) {
     let _ = APP.set(app);
@@ -103,26 +137,123 @@ const STATE_JS: &str = r#"JSON.stringify({
 /// A cookie the browser window holds for `url` (HttpOnly ones included), if the window exists.
 /// Sites fetched through the window set their cookies there, not in the plugins' own jar.
 pub fn cookie(url: &str, name: &str) -> Option<String> {
-    let w = APP.get()?.get_webview_window(LABEL)?;
-    let cookies = w.cookies_for_url(Url::parse(url).ok()?).ok()?;
-    cookies.into_iter().find(|c| c.name() == name).map(|c| c.value().to_string())
+    existing_page(APP.get()?)?.cookie_value(url, name)
+}
+
+/// What the fetching logic needs from a page: the hidden desktop window, or the iOS plugin's
+/// WKWebView.
+trait PageOps {
+    fn go(&self, url: &str) -> Result<()>;
+    /// Runs JavaScript and returns its JSON value.
+    fn run(&self, js: &str) -> Result<serde_json::Value>;
+    /// Shows the page so the user can complete a check.
+    fn reveal(&self);
+    fn conceal(&self);
+    /// The user closed the page while it was shown.
+    fn closed(&self) -> bool;
+    fn cookie_value(&self, url: &str, name: &str) -> Option<String>;
+}
+
+#[cfg(desktop)]
+type Page = WebviewWindow;
+
+#[cfg(desktop)]
+impl PageOps for WebviewWindow {
+    fn go(&self, url: &str) -> Result<()> {
+        self.navigate(url.parse().with_context(|| format!("bad url {url}"))?)?;
+        Ok(())
+    }
+    fn run(&self, js: &str) -> Result<serde_json::Value> {
+        eval(self, js)
+    }
+    fn reveal(&self) {
+        let _ = self.show();
+        let _ = self.unminimize();
+        let _ = self.set_focus();
+    }
+    fn conceal(&self) {
+        let _ = self.hide();
+    }
+    fn closed(&self) -> bool {
+        self.is_visible().is_err()
+    }
+    fn cookie_value(&self, url: &str, name: &str) -> Option<String> {
+        let cookies = self.cookies_for_url(Url::parse(url).ok()?).ok()?;
+        cookies.into_iter().find(|c| c.name() == name).map(|c| c.value().to_string())
+    }
+}
+
+#[cfg(desktop)]
+fn existing_page(app: &AppHandle) -> Option<Page> {
+    app.get_webview_window(LABEL)
+}
+
+#[cfg(mobile)]
+#[derive(Clone)]
+struct Page(AppHandle);
+
+#[cfg(mobile)]
+impl Page {
+    fn plugin(&self) -> tauri::State<'_, tauri_plugin_kizuna_browser::Browser<tauri::Wry>> {
+        use tauri::Manager;
+        self.0.state()
+    }
+}
+
+#[cfg(mobile)]
+impl PageOps for Page {
+    fn go(&self, url: &str) -> Result<()> {
+        self.plugin().navigate(url).map_err(|e| anyhow!(e))
+    }
+    fn run(&self, js: &str) -> Result<serde_json::Value> {
+        // WKWebView / Android WebView hand back plain values; stringify in the page so this matches WebView2's
+        // JSON results. `eval` (not `(js)`) because some scripts are statement lists
+        // ("window.__kzOld = true; true"), like WebView2's ExecuteScript accepts.
+        let wrapped = format!("JSON.stringify(eval({}))", serde_json::to_string(js)?);
+        let raw = self.plugin().eval(&wrapped).map_err(|e| anyhow!(e))?;
+        Ok(raw.and_then(|r| serde_json::from_str(&r).ok()).unwrap_or(serde_json::Value::Null))
+    }
+    fn reveal(&self) {
+        let _ = self.plugin().show();
+    }
+    fn conceal(&self) {
+        let _ = self.plugin().hide();
+    }
+    fn closed(&self) -> bool {
+        self.plugin().status().is_ok_and(|s| s.closed_by_user)
+    }
+    fn cookie_value(&self, url: &str, name: &str) -> Option<String> {
+        self.plugin().cookie(url, name).ok().flatten()
+    }
+}
+
+#[cfg(mobile)]
+fn existing_page(app: &AppHandle) -> Option<Page> {
+    Some(Page(app.clone()))
 }
 
 /// Makes a request through the browser window and returns the response body.
 pub fn request(url: &str, method: &str, body: Option<&str>, headers: &[(String, String)]) -> Result<String> {
     let app = APP.get().context("no browser window available")?;
     let _guard = LOCK.lock().unwrap_or_else(|e| e.into_inner());
-    let target = Url::parse(url).with_context(|| format!("bad url {url}"))?;
+    let mut target = Url::parse(url).with_context(|| format!("bad url {url}"))?;
+    // A site that sent this origin's pages elsewhere before (m.webnovel.com -> www.webnovel.com
+    // for a desktop browser): ask the new origin directly, as an HTTP client following the
+    // redirect would.
+    if let Some(to) = MOVED.lock().unwrap_or_else(|e| e.into_inner()).get(&target.origin().ascii_serialization()) {
+        target = moved_url(&target, to).unwrap_or(target);
+    }
+    let url = target.to_string();
     let origin = target.origin().ascii_serialization();
     let w = window(app)?;
-    let result = request_in(&w, &target, &origin, url, method, body, headers);
+    let result = request_in(&w, &target, &origin, &url, method, body, headers);
     // Whatever happened, don't leave the window up once the request is over.
-    let _ = w.hide();
+    w.conceal();
     result
 }
 
 fn request_in(
-    w: &WebviewWindow,
+    w: &Page,
     target: &Url,
     origin: &str,
     url: &str,
@@ -133,7 +264,7 @@ fn request_in(
     let w = w.clone();
 
     // Be on the site first, so the page's fetch is same-origin and carries its cookies.
-    let on_origin = |w: &WebviewWindow| state(w).is_ok_and(|s| Url::parse(&s.href).is_ok_and(|u| u.origin().ascii_serialization() == origin));
+    let on_origin = |w: &Page| state(w).is_ok_and(|s| Url::parse(&s.href).is_ok_and(|u| u.origin().ascii_serialization() == origin));
     if !on_origin(&w) {
         open(&w, &format!("{origin}/"))?;
         // Some sites send their home page elsewhere (m.webnovel.com/ redirects a desktop browser
@@ -142,8 +273,27 @@ fn request_in(
         if !on_origin(&w) {
             open(&w, url)?;
         }
+        // Still elsewhere: the site redirects this origin (Webnovel sends a desktop browser from
+        // m. to www, a phone the other way). The page's fetch can't reach the old origin from
+        // there, so follow the redirect like an HTTP client would: same path on the new origin,
+        // remembered for the next requests.
+        if let Some((moved, to)) = follow_move(&w, target, origin) {
+            return request_in(&w, &moved, &to, moved.as_str(), method, body, headers);
+        }
     }
-    let r = page_fetch(&w, url, method, body, headers)?;
+    let r = match page_fetch(&w, url, method, body, headers) {
+        Ok(r) => r,
+        Err(e) => {
+            // The page is on the right origin, but this address redirects to another one inside
+            // the fetch (m.webnovel.com/book/.../catalog -> www), which the browser blocks. Load
+            // it in the page instead: a navigation follows the redirect, then ask the new origin.
+            open(&w, url)?;
+            if let Some((moved, to)) = follow_move(&w, target, origin) {
+                return request_in(&w, &moved, &to, moved.as_str(), method, body, headers);
+            }
+            return Err(e);
+        }
+    };
     if is_challenge(r.0, r.1.as_deref(), &r.2) {
         // The pass expired or this page wants its own check: load it for the user, then retry.
         open(&w, url)?;
@@ -156,7 +306,13 @@ fn request_in(
     Ok(r.2)
 }
 
-fn window(app: &AppHandle) -> Result<WebviewWindow> {
+#[cfg(mobile)]
+fn window(app: &AppHandle) -> Result<Page> {
+    existing_page(app).context("sites behind Cloudflare are not supported here")
+}
+
+#[cfg(desktop)]
+fn window(app: &AppHandle) -> Result<Page> {
     if let Some(w) = app.get_webview_window(LABEL) {
         return Ok(w);
     }
@@ -169,14 +325,16 @@ fn window(app: &AppHandle) -> Result<WebviewWindow> {
 }
 
 /// Navigates and waits for the page, showing the window while Cloudflare checks the user.
-fn open(w: &WebviewWindow, url: &str) -> Result<()> {
-    let _ = eval(w, "window.__kzOld = true; true");
-    w.navigate(url.parse().with_context(|| format!("bad url {url}"))?)?;
+fn open(w: &Page, url: &str) -> Result<()> {
+    let _ = w.run("window.__kzOld = true; true");
+    w.go(url)?;
     let started = Instant::now();
     let mut shown = false;
     let mut challenged_at: Option<Instant> = None;
     let result = loop {
-        let limit = if shown { SOLVE_TIMEOUT } else { LOAD_TIMEOUT };
+        // The CI self-test has nobody to solve a check: give up quickly there.
+        let solve = if std::env::var_os("KIZUNA_SMOKE").is_some() { Duration::from_secs(20) } else { SOLVE_TIMEOUT };
+        let limit = if shown { solve } else { LOAD_TIMEOUT };
         if started.elapsed() > limit {
             break Err(if shown {
                 anyhow!("the Cloudflare check wasn't completed")
@@ -185,36 +343,37 @@ fn open(w: &WebviewWindow, url: &str) -> Result<()> {
             });
         }
         // Errors are expected mid-navigation; the user closing the window ends the wait.
+        if shown && w.closed() {
+            break Err(anyhow!("the verification window was closed"));
+        }
         match state(w) {
             Ok(s) if !s.old && s.challenge => {
                 let since = *challenged_at.get_or_insert_with(Instant::now);
                 if !shown && (s.interactive || since.elapsed() >= SHOW_AFTER) {
                     shown = true;
-                    let _ = w.show();
-                    let _ = w.unminimize();
-                    let _ = w.set_focus();
+                    w.reveal();
                 }
             }
             Ok(s) if !s.old && s.ready == "complete" => break Ok(()),
             Ok(_) => {}
-            Err(_) if w.is_visible().is_err() => break Err(anyhow!("the verification window was closed")),
+            Err(_) if w.closed() => break Err(anyhow!("the verification window was closed")),
             Err(_) => {}
         }
         std::thread::sleep(Duration::from_millis(300));
     };
     if shown {
-        let _ = w.hide();
+        w.conceal();
     }
     result
 }
 
-fn state(w: &WebviewWindow) -> Result<PageState> {
-    let raw = eval(w, STATE_JS)?;
+fn state(w: &Page) -> Result<PageState> {
+    let raw = w.run(STATE_JS)?;
     Ok(serde_json::from_str(raw.as_str().context("no page state")?)?)
 }
 
 /// The page's own `fetch`: (status, cf-mitigated header, body).
-fn page_fetch(w: &WebviewWindow, url: &str, method: &str, body: Option<&str>, headers: &[(String, String)]) -> Result<(u16, Option<String>, String)> {
+fn page_fetch(w: &Page, url: &str, method: &str, body: Option<&str>, headers: &[(String, String)]) -> Result<(u16, Option<String>, String)> {
     static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
     let id = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let opts = serde_json::json!({
@@ -232,14 +391,21 @@ fn page_fetch(w: &WebviewWindow, url: &str, method: &str, body: Option<&str>, he
            return true; }})()",
         url = serde_json::to_string(url)?,
     );
-    eval(w, &start)?;
+    w.run(&start)?;
     let poll = format!("(() => {{ const k = window.__kz || {{}}; const v = k[{id}]; if (v) delete k[{id}]; return v ? JSON.stringify(v) : null; }})()");
     let started = Instant::now();
     loop {
-        if let Some(raw) = eval(w, &poll)?.as_str() {
+        if let Some(raw) = w.run(&poll)?.as_str() {
             let r: FetchResult = serde_json::from_str(raw)?;
             if let Some(e) = r.error {
-                bail!("the browser couldn't fetch {url}: {e}");
+                // Say where the page was: "Load failed" alone doesn't tell a cross-origin page
+                // from a challenge page or a navigation that cut the fetch off.
+                let at = w
+                    .run("JSON.stringify({ href: location.href, title: document.title, ready: document.readyState })")
+                    .ok()
+                    .and_then(|v| v.as_str().map(str::to_string))
+                    .unwrap_or_default();
+                bail!("the browser couldn't fetch {url}: {e} (page: {at})");
             }
             return Ok((r.status.unwrap_or(0), r.cf, r.body.unwrap_or_default()));
         }
@@ -255,7 +421,7 @@ fn page_fetch(w: &WebviewWindow, url: &str, method: &str, body: Option<&str>, he
 fn eval(w: &WebviewWindow, js: &str) -> Result<serde_json::Value> {
     use webview2_com::{CoTaskMemPWSTR, ExecuteScriptCompletedHandler};
 
-    let (tx, rx) = mpsc::channel::<Result<String, String>>();
+    let (tx, rx) = std::sync::mpsc::channel::<Result<String, String>>();
     let js = js.to_string();
     w.with_webview(move |pw| unsafe {
         let fail = tx.clone();
@@ -279,7 +445,7 @@ fn eval(w: &WebviewWindow, js: &str) -> Result<serde_json::Value> {
     Ok(serde_json::from_str(&raw).unwrap_or(serde_json::Value::Null))
 }
 
-#[cfg(not(windows))]
+#[cfg(all(desktop, not(windows)))]
 fn eval(_w: &WebviewWindow, _js: &str) -> Result<serde_json::Value> {
     bail!("browser fetching is only implemented on Windows")
 }
