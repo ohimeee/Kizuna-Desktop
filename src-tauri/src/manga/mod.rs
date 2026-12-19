@@ -275,8 +275,8 @@ pub struct InstalledExtension {
     pub nsfw: bool,
     pub signature_hash: Option<String>,
     pub sources: Vec<InstalledSource>,
-    /// False when the signing key isn't trusted: installed but not loaded (Android). The desktop
-    /// host doesn't send it, so it defaults to true.
+    /// False when the signing key isn't trusted: installed but not loaded. Older desktop engines
+    /// (before engine 2) don't send it, so it defaults to true.
     #[serde(default = "yes")]
     pub trusted: bool,
     /// Why the extension couldn't be loaded, if it couldn't.

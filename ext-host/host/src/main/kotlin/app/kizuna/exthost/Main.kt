@@ -205,7 +205,13 @@ private suspend fun handle(reg: ExtensionRegistry, method: String, p: JsonObject
     when (method) {
         "ping" -> JsonPrimitive("pong")
         "extensions" -> json.encodeToJsonElement(reg.extensions.values.sortedBy { it.name })
-        "install" -> json.encodeToJsonElement(reg.install(File(p.str("apk"))))
+        "install" -> json.encodeToJsonElement(
+            reg.install(File(p.str("apk")), (p["signingKey"] as? JsonPrimitive)?.takeIf { it.isString }?.content),
+        )
+        "trust" -> {
+            reg.trust(p.str("pkg"))
+            json.encodeToJsonElement(reg.extensions.values.sortedBy { it.name })
+        }
         "uninstall" -> { reg.uninstall(p.str("pkg")); JsonNull }
         "popular" -> json.encodeToJsonElement(reg.sources.of(p).getPopularManga(p["page"]!!.jsonPrimitive.int).toDto())
         "latest" -> json.encodeToJsonElement(reg.sources.of(p).getLatestUpdates(p["page"]!!.jsonPrimitive.int).toDto())
@@ -229,6 +235,15 @@ private suspend fun handle(reg: ExtensionRegistry, method: String, p: JsonObject
                 PageDto(page.index, page.url, page.imageUrl)
             }
             json.encodeToJsonElement(pages)
+        }
+        "webUrl" -> {
+            // A title's or chapter's page on the site: `url` can be an ID only the extension understands.
+            val source = reg.sources.of(p) as? HttpSource ?: error("This source has no website")
+            val chapter = (p["chapter"] as? JsonPrimitive)?.content == "true"
+            JsonPrimitive(
+                if (chapter) source.getChapterUrl(SChapter.create().apply { url = p.str("url"); name = p.str("title"); memo = p.memo() })
+                else source.getMangaUrl(mangaOf(p)),
+            )
         }
         "imageUrl" -> {
             // For pages whose image URL is resolved lazily from the page URL.
