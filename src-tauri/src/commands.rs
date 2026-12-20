@@ -1282,6 +1282,18 @@ pub async fn cookies_clear(app: tauri::AppHandle) -> CmdResult<()> {
             b.clear_cookies()?;
         }
     }
+    // Desktop: the browser window's cookies (sites fetched through it, Cloudflare checks) and the
+    // manga engine's, when it's running (engine 2; an older one has no "clearCookies").
+    #[cfg(desktop)]
+    {
+        tauri::async_runtime::spawn_blocking(crate::browser::clear_cookies).await.map_err(|e| e.to_string())?.map_err(|e| format!("{e:#}"))?;
+        use tauri::Manager;
+        let s = app.state::<Arc<AppState>>();
+        if s.manga.is_running() {
+            let s = Arc::clone(s.inner());
+            let _ = tauri::async_runtime::spawn_blocking(move || s.manga.call::<serde_json::Value>("clearCookies", serde_json::json!({}))).await;
+        }
+    }
     let _ = app;
     Ok(())
 }

@@ -228,6 +228,11 @@ private suspend fun handle(reg: ExtensionRegistry, method: String, p: JsonObject
             val update = reg.sources.of(p).getMangaUpdate(mangaOf(p), emptyList(), fetchDetails = false, fetchChapters = true)
             json.encodeToJsonElement(update.chapters.map { it.toDto() })
         }
+        "clearCookies" -> {
+            // More > Clear cookies (engine 2): the extensions' cookie store.
+            Injekt.get<NetworkHelper>().cookieStore.removeAll()
+            JsonNull
+        }
         "pages" -> {
             val source = reg.sources.of(p)
             val chapter = SChapter.create().apply { url = p.str("url"); name = ""; memo = p.memo() }

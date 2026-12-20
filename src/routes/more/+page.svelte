@@ -736,7 +736,7 @@
           <Icon name="storage" />
           <span class="two-line"><span>Clear database</span><span class="body-small muted">Forget titles you browsed but didn't add to your library</span></span>
         </button>
-        {#if isAndroid}
+        {#if !isIOS}
           <button class="row link btn-row" disabled={clearingCookies} onclick={clearCookies}>
             <Icon name="cookie" />
             <span class="two-line"><span>Clear cookies</span><span class="body-small muted">Signs you out of sites; can help when a source keeps failing after a check</span></span>

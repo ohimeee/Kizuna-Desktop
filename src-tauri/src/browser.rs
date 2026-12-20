@@ -140,6 +140,30 @@ pub fn cookie(url: &str, name: &str) -> Option<String> {
     existing_page(APP.get()?)?.cookie_value(url, name)
 }
 
+/// More > Clear cookies: every cookie in the app's WebView2 profile (the browser window's sites,
+/// Cloudflare checks). Only cookies: the app's own storage lives in the same profile.
+#[cfg(windows)]
+pub fn clear_cookies() -> Result<()> {
+    use webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2_2;
+    use windows::core::Interface;
+    let app = APP.get().context("no window")?;
+    // Any window will do: they share one profile, and the browser window may not exist yet.
+    let w = app.webview_windows().into_values().next().context("no window")?;
+    let (tx, rx) = std::sync::mpsc::channel::<Result<(), String>>();
+    w.with_webview(move |pw| unsafe {
+        let run = || -> windows::core::Result<()> {
+            pw.controller().CoreWebView2()?.cast::<ICoreWebView2_2>()?.CookieManager()?.DeleteAllCookies()
+        };
+        let _ = tx.send(run().map_err(|e| e.to_string()));
+    })?;
+    rx.recv_timeout(Duration::from_secs(10)).map_err(|_| anyhow!("the window didn't answer"))?.map_err(|e| anyhow!(e))
+}
+
+#[cfg(all(desktop, not(windows)))]
+pub fn clear_cookies() -> Result<()> {
+    Ok(())
+}
+
 /// What the fetching logic needs from a page: the hidden desktop window, or the iOS plugin's
 /// WKWebView.
 trait PageOps {
