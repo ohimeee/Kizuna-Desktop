@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { autoLibraryUpdate } from "$lib/autoLibraryUpdate.svelte";
   import { api as startApi } from "$lib/api";
   import { isAndroid as onAndroid } from "$lib/platform";
   import { warmSort } from "$lib/librarySort";
@@ -129,6 +130,7 @@
     updating = true;
     try {
       const r = await api.libraryUpdate(category);
+      autoLibraryUpdate.ran();
       await load();
       if (r.checked === 0) toast("Nothing to update");
       else for (const m of updateMessages(r, !isIOS)) toast(m.text, undefined, m.ms);

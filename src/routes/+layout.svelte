@@ -4,6 +4,7 @@
   import NavRail from "$lib/components/NavRail.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import Toasts, { toast } from "$lib/components/Toasts.svelte";
+  import { autoLibraryUpdate } from "$lib/autoLibraryUpdate.svelte";
   import ErrorLog from "$lib/components/ErrorLog.svelte";
   import { installAppLog, log } from "$lib/applog";
   import { isAndroid, isIOS, isMobile } from "$lib/platform";
@@ -133,6 +134,9 @@
     document.addEventListener("dragstart", noDrag);
     return () => document.removeEventListener("dragstart", noDrag);
   });
+
+  // Desktop: automatic library updates while the app is open (Android's run in the background).
+  onMount(() => (isMobile ? undefined : autoLibraryUpdate.start((text) => toast(`Library update: ${text}`))));
 
   onMount(() => {
     const autoBackup = () => {

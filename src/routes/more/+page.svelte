@@ -520,10 +520,12 @@
           <span class="two-line"><span>Sync between devices</span><span class="body-small muted">{sync.status?.enabled ? "On, through Google Drive" : "Library, progress and history, through your Google Drive"}</span></span>
         </a>
         {/if}
-        {#if isAndroid}
+        {#if !isIOS}
         <h3 class="group label-medium">Automatic updates</h3>
-        <Select variant="row" icon="refresh" title="Check for new chapters" description="Checks your library for new chapters, also while the app is closed"
+        <Select variant="row" icon="refresh" title="Check for new chapters" description={isAndroid ? "Checks your library for new chapters, also while the app is closed" : "Checks your library for new chapters while Kizuna is open"}
           value={settings.values.libraryUpdateHours} options={UPDATE_INTERVALS} onchange={setUpdateHours} />
+        {/if}
+        {#if isAndroid}
         {#if settings.values.libraryUpdateHours > 0}
           <div class="auto-cats">
             <span class="body-small muted">Only run when:</span>

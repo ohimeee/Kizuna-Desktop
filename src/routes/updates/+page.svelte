@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { autoLibraryUpdate } from "$lib/autoLibraryUpdate.svelte";
   import { onMount } from "svelte";
   import { updateMessages } from "$lib/updateResult";
   import { isIOS } from "$lib/platform";
@@ -26,6 +27,7 @@
     updating = true;
     try {
       const r = await api.libraryUpdate();
+      autoLibraryUpdate.ran();
       await load();
       for (const m of updateMessages(r, !isIOS)) toast(m.text, undefined, m.ms);
     } catch (e) {
