@@ -36,6 +36,7 @@
   const REPO = `https://github.com/${REPO_NAME}`;
   const ANDROID = "https://github.com/ohimeee/Kizuna";
   const KOFI = "https://ko-fi.com/kizunaorg";
+  const SITE = "https://kizunaorg.github.io";
 
   /** "iOS 18.2" / "iPadOS 18.2" from the user agent ("CPU iPhone OS 18_2 like Mac OS X"). */
   function iosVersion() {
@@ -813,7 +814,24 @@
       {#if shows("about")}
       <section id="sec-about">
         <h2 class="label-large">About</h2>
-        <div class="row"><span>{isAndroid ? "Kizuna for Android" : isMobile ? "Kizuna for iOS" : "Kizuna Desktop"}</span><span class="muted">{version}</span></div>
+        {#if !isIOS}
+        <!-- Kizuna's own About card: the mark, the name and what 絆 means, with the version and
+             the links that leave the app (the site covers Android and Windows). -->
+        <div class="about-card">
+          <img src="/logo.png" alt="" />
+          <div class="about-name">
+            <span class="title-large">Kizuna</span>
+            <span class="body-small muted"><span lang="ja">絆</span> means bond · {isAndroid ? "Android" : "Windows"} {version}</span>
+          </div>
+          <div class="about-pills">
+            <button class="pill" onclick={() => openUrl(SITE)}><Icon name="public" size={18} />Website</button>
+            <button class="pill" onclick={() => openUrl(REPO)}><Icon name="code" size={18} />GitHub</button>
+            <button class="pill" onclick={() => openUrl(KOFI)}><Icon name="favorite" size={18} fill />Ko-fi</button>
+          </div>
+        </div>
+        {:else}
+        <div class="row"><span>Kizuna for iOS</span><span class="muted">{version}</span></div>
+        {/if}
         <button class="row link btn-row" onclick={showWhatsNew}>
           <Icon name="article" /><span>What's new in {version}</span>
         </button>
@@ -831,6 +849,11 @@
         <button class="row link btn-row" onclick={() => (onboarding.open = true)}>
           <Icon name="explore" /><span>Onboarding guide</span>
         </button>
+        {#if !isIOS}
+        <button class="row link btn-row" onclick={() => openUrl(`${SITE}/privacy`)}>
+          <Icon name="lock" /><span>Privacy policy</span>
+        </button>
+        {/if}
       </section>
 
       {/if}
@@ -838,6 +861,13 @@
       {#if shows("help")}
       <section id="sec-help">
         <h2 class="label-large">Help & support</h2>
+        {#if !isIOS}
+        <button class="row link btn-row" onclick={() => openUrl(`${SITE}/docs/getting-started`)}>
+          <Icon name="menu_book" />
+          <span class="two-line"><span>User guide</span><span class="body-small muted">Getting started, sources, sync and common problems</span></span>
+          <Icon name="open_in_new" size={18} class="ext" />
+        </button>
+        {/if}
         <button class="row link btn-row" onclick={() => openIssue("bug")}>
           <Icon name="bug_report" />
           <span class="two-line"><span>Report a problem</span><span class="body-small muted">Tell us what went wrong; your app and {isAndroid ? "Android" : isMobile ? "iOS" : "Windows"} version are added for you</span></span>
@@ -993,6 +1023,23 @@
   .link :global(.ext) { color: var(--on-surface-variant); }
   .link :global(.icon) { flex: none; }
   .note { margin: 8px 8px 0; }
+  /* About card: tonal surface with a thin cord-red rule on the left, the way the site ties things. */
+  .about-card {
+    display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 16px;
+    margin: 4px 0 12px; padding: 16px 16px 14px 18px; border-radius: var(--radius-l);
+    background: var(--surface-container); border-left: 3px solid var(--primary);
+  }
+  .about-card img { width: 56px; height: 56px; grid-row: span 1; }
+  .about-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .about-pills { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px 0 10px;
+    border: 1px solid var(--outline-variant); border-radius: 17px; background: var(--surface);
+    color: var(--on-surface); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer;
+  }
+  .pill :global(.icon) { color: var(--primary); }
+  .pill:hover { background: color-mix(in srgb, var(--primary) 8%, var(--surface)); }
+  .pill:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
   .notes {
     max-height: min(56vh, 460px); overflow-y: auto; overscroll-behavior: contain;
     padding: 4px 18px 14px 16px; border-radius: var(--radius-m);
