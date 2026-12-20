@@ -10,7 +10,7 @@
   import CoverSkeleton from "$lib/components/CoverSkeleton.svelte";
   import Select from "$lib/components/Select.svelte";
   import Dialog from "$lib/components/Dialog.svelte";
-  import { isAndroid } from "$lib/platform";
+  import { isAndroid, isIOS } from "$lib/platform";
   import { sources } from "$lib/sources.svelte";
   import { onMount, untrack } from "svelte";
   import type { Snapshot } from "./$types";
@@ -213,7 +213,7 @@
         <div class="filter">
           <span class="label-medium muted">{f.name}</span>
           <Select title={f.name} value={filterValues[f.id] ?? ""} onchange={(v) => (filterValues[f.id] = v)}
-            options={[["", "Any"], ...f.options.map((o) => [o.value, o.label] as const)]} />
+            options={isIOS ? [["", "Any"], ...f.options.map((o) => [o.value, o.label] as const)] : pickerOptions(f.options)} />
         </div>
       {/each}
       <button class="btn" onclick={() => { tab = "search"; reset(); }}>Apply</button>
