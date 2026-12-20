@@ -15,6 +15,7 @@ use jni::sys::{jboolean, jint, jlong, jstring};
 use serde_json::{Value, json};
 
 use crate::commands::{AppState, MangaPageRef};
+use crate::manga::page_lists;
 
 static STATE: OnceLock<(Arc<AppState>, tauri::AppHandle)> = OnceLock::new();
 /// Waits for the open reader to close (`open`); a new reader replaces it.
@@ -22,9 +23,6 @@ static CLOSED: Mutex<Option<Sender<String>>> = Mutex::new(None);
 /// Page lists of the last few chapters, so a page request doesn't ask the source again.
 static LISTS: Mutex<VecDeque<(i64, Arc<Chapter>)>> = Mutex::new(VecDeque::new());
 const KEEP_LISTS: usize = 4;
-
-/// A saved page list is used this long; a chapter's pages seldom change after it's out.
-const LIST_DAYS: u64 = 7;
 
 struct Chapter {
     source: String,
@@ -126,14 +124,13 @@ fn pages(s: &AppState, id: i64, stale: Option<&Arc<Chapter>>) -> Result<Arc<Chap
     let source = s.db.novel(chapter.novel_id)?.source_id;
     // Downloaded chapters and the local source are already on the device.
     let online = source != crate::commands::LOCAL_SOURCE_ID && s.downloads.pages(&s.db, id).is_none();
-    let file = s.image_cache.join("page-lists").join(format!("{id}.json"));
-    let key = format!("{source}|{}", chapter.url);
-    let saved = if online && stale.is_none() { saved_list(&file, &key) } else { None };
+    let (file, key) = page_lists::file_and_key(s, id, &source, &chapter.url);
+    let saved = if online && stale.is_none() { page_lists::saved(&file, &key) } else { None };
     let list = Arc::new(match saved {
         Some(pages) => Chapter { source, pages, saved: true },
         None => {
             let pages = crate::commands::manga_page_list(s, id)?;
-            if online && !pages.is_empty() && let Err(e) = save_list(&file, &key, &pages) {
+            if online && !pages.is_empty() && let Err(e) = page_lists::save(&file, &key, &pages) {
                 crate::log_warn!("reader", "saving the page list of chapter {id}: {e:#}");
             }
             Chapter { source, pages, saved: false }
@@ -146,23 +143,6 @@ fn pages(s: &AppState, id: i64, stale: Option<&Arc<Chapter>>) -> Result<Arc<Chap
         lists.pop_front();
     }
     Ok(list)
-}
-
-/// The list saved for the chapter `key` (source and URL), unless it's too old.
-fn saved_list(file: &Path, key: &str) -> Option<Vec<MangaPageRef>> {
-    let age = std::fs::metadata(file).ok()?.modified().ok()?.elapsed().ok()?;
-    if age.as_secs() > LIST_DAYS * 86_400 {
-        return None;
-    }
-    let (saved, pages): (String, Vec<MangaPageRef>) = serde_json::from_slice(&std::fs::read(file).ok()?).ok()?;
-    (saved == key).then_some(pages)
-}
-
-fn save_list(file: &Path, key: &str, pages: &[MangaPageRef]) -> Result<()> {
-    std::fs::create_dir_all(file.parent().context("no folder")?)?;
-    let tmp = file.with_extension("part");
-    std::fs::write(&tmp, serde_json::to_vec(&(key, pages))?)?;
-    Ok(std::fs::rename(&tmp, file)?)
 }
 
 /// Pages taken out of a CBZ for decoding, in their own folder so they can be dropped together.

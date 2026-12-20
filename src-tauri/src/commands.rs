@@ -2039,8 +2039,15 @@ pub struct MangaPageRef {
 }
 
 #[tauri::command]
-pub async fn manga_pages(state: Shared<'_>, chapter_id: i64) -> CmdResult<Vec<MangaPageRef>> {
-    blocking(&state, move |s| manga_page_list(s, chapter_id)).await
+pub async fn manga_pages(state: Shared<'_>, chapter_id: i64, fresh: Option<bool>) -> CmdResult<Vec<MangaPageRef>> {
+    // Desktop keeps the list for a week (manga/page_lists.rs); Android's native reader does its own.
+    #[cfg(desktop)]
+    return blocking(&state, move |s| crate::manga::page_lists::list(s, chapter_id, fresh == Some(true))).await;
+    #[cfg(mobile)]
+    {
+        let _ = fresh;
+        blocking(&state, move |s| manga_page_list(s, chapter_id)).await
+    }
 }
 
 /// A manga chapter's pages: the saved copy when it's downloaded, else the source's list. Also

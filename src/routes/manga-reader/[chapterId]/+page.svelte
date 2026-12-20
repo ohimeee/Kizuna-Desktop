@@ -868,6 +868,20 @@
 
   function retry(i: number) {
     failed[i] = (failed[i] ?? 0) + 1;
+    if (failed[i] === 2) void freshList();
+  }
+  // Desktop: the page list can be the saved copy (kept a week), whose image links may have
+  // expired. A page that fails twice asks the source for the list again, once per chapter.
+  let refreshedList = -1;
+  async function freshList() {
+    const ch = chapter;
+    if (isMobile || !ch || refreshedList === ch.id) return;
+    refreshedList = ch.id;
+    const gen = loadGen;
+    const list = await mangaApi.pages(ch.id, true).catch(() => null);
+    if (!list || gen !== loadGen || JSON.stringify(list) === JSON.stringify(pages)) return;
+    pages = list;
+    failed = {};
   }
   const src = (p: MangaPageRef, i: number) => {
     const base = mangaPageImage(sourceId, p);

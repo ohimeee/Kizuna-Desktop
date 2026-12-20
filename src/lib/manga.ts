@@ -73,7 +73,8 @@ export const mangaApi = {
   sourcesCached: () => invoke<Record<string, CachedSource>>("manga_sources_cached"),
   browse: (sourceId: string, kind: "popular" | "latest" | "search", page: number, query?: string) =>
     invoke<BrowsePage>("manga_browse", { sourceId, kind, page, query }),
-  pages: (chapterId: number) => invoke<MangaPageRef[]>("manga_pages", { chapterId }),
+  /** `fresh`: not the saved list (desktop keeps one for a week), for when its pages won't load. */
+  pages: (chapterId: number, fresh = false) => invoke<MangaPageRef[]>("manga_pages", { chapterId, fresh }),
   /** Android's local source (id "0"): its folder's name, null when none is chosen. */
   localFolder: () => invoke<string | null>("local_folder_get"),
   /** Opens the system folder picker; the chosen folder's name, null when cancelled. */
