@@ -71,8 +71,8 @@ Free and open source. No ads, no account. The Windows companion to [Kizuna](http
   wide monitor.
 * **Novels and manga together.** Add the novel sources you already know, plus manga from the Mihon
   extension repos you already use, and keep everything in one library with categories and unread badges.
-* **Picks up where your phone left off.** Import a backup from Kizuna on Android to bring over your
-  library, categories, read chapters and history in one step.
+* **Picks up where your phone left off.** Sync with Kizuna on Android through your own Google Drive,
+  or import a backup to bring over your library, categories, read chapters and history in one step.
 * **Light and quick, because it's Rust.** Built with Rust and Tauri on the WebView2 that Windows
   already has, instead of shipping a whole browser like Electron apps do. About 5 MB to install, no
   admin rights needed, and the app updates itself.
@@ -156,6 +156,10 @@ Make a backup in the phone app, copy the `.tachibk` file to your PC, then open
 **More → Library → Import backup from the phone app**. Your library, categories, read chapters,
 bookmarks, history and extension repos come across. Importing again never loses progress, so you can
 re-import whenever you like.
+
+To keep both in step from then on, turn on **More → Library → Sync** on the phone and on the PC and
+sign in with the same Google account. Kizuna keeps its sync file in a hidden app folder in your Google
+Drive and can't see your other files.
 
 </div>
 
