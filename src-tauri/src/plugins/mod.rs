@@ -18,7 +18,7 @@ pub const DEFAULT_INDEX_URL: &str =
 /// The catalog's novel plugins (id, lang) when this version was built, so an Android restore can
 /// tell novels from manga without waiting for the download. Newer plugins are sorted out when the
 /// catalog arrives (`Db::mark_novel_sources`).
-#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+#[cfg_attr(target_os = "ios", allow(dead_code))]
 pub const KNOWN_NOVEL_PLUGINS: &[(&str, &str)] = &[
     ("royalroad", "en"),
     ("webnovel", "en"),

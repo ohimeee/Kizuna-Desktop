@@ -133,7 +133,7 @@ pub async fn sources_index(state: Shared<'_>, url: Option<String>) -> CmdResult<
         // extension repos (index.min.json), not the iOS JS manga sources.
         None => {
             let index = plugins::fetch_index(plugins::DEFAULT_INDEX_URL)?;
-            #[cfg(target_os = "android")]
+            #[cfg(not(target_os = "ios"))]
             refile_novels(_s, &index)?;
             Ok(index)
         }
@@ -2158,16 +2158,17 @@ pub async fn backup_import(app: tauri::AppHandle, state: Shared<'_>, request: ta
         let t = std::time::Instant::now();
         // The novel source catalog (see `source_kinds`) downloads while the file is parsed; it's
         // only waited for when the backup uses a source that isn't installed here. Android doesn't
-        // wait for it at all: see `catalog_after_restore`.
-        #[cfg(not(target_os = "android"))]
+        // wait for it at all: see `catalog_after_restore`. Desktop does the same (2026-12-20), so a
+        // restore works offline.
+        #[cfg(target_os = "ios")]
         let index = std::thread::spawn(|| plugins::fetch_index(plugins::DEFAULT_INDEX_URL));
         let backup = crate::backup::parse(&bytes)?;
         let parsed_ms = t.elapsed().as_millis();
-        #[cfg(not(target_os = "android"))]
+        #[cfg(target_os = "ios")]
         let kinds = source_kinds_with(s, &backup, move || {
             index.join().unwrap_or_else(|_| Err(anyhow::anyhow!("loading the novel source list failed")))
         })?;
-        #[cfg(target_os = "android")]
+        #[cfg(not(target_os = "ios"))]
         let kinds = {
             let mut kinds = source_kinds_with(s, &backup, || Ok(Vec::new()))?;
             kinds.novel.extend(plugins::KNOWN_NOVEL_PLUGINS.iter().map(|(id, lang)| plugins::generate_id(id, lang).to_string()));
@@ -2183,10 +2184,10 @@ pub async fn backup_import(app: tauri::AppHandle, state: Shared<'_>, request: ta
                 let _ = app.emit("backup-import-progress", serde_json::json!({ "done": done, "total": total }));
             }
         };
-        #[cfg(target_os = "android")]
+        #[cfg(not(target_os = "ios"))]
         s.db.set_cache_kib(64 * 1024)?;
         let imported = crate::backup::import_with(&s.db, &backup, &kinds, report);
-        #[cfg(target_os = "android")]
+        #[cfg(not(target_os = "ios"))]
         s.db.set_cache_kib(2000)?;
         #[cfg_attr(target_os = "ios", allow(unused_mut))]
         let (mut summary, repos) = imported?;
@@ -2212,7 +2213,7 @@ pub async fn backup_import(app: tauri::AppHandle, state: Shared<'_>, request: ta
         Ok(BackupImportResult { summary, repos })
     })
     .await;
-    #[cfg(target_os = "android")]
+    #[cfg(not(target_os = "ios"))]
     if res.is_ok() {
         catalog_after_restore(Arc::clone(state.inner()));
     }
@@ -2236,7 +2237,7 @@ pub async fn backup_import(app: tauri::AppHandle, state: Shared<'_>, request: ta
 
 /// Loads the novel catalog after a restore and files titles of novel plugins newer than this
 /// version under novels. Offline it does nothing; opening the source list does the same later.
-#[cfg(target_os = "android")]
+#[cfg(not(target_os = "ios"))]
 fn catalog_after_restore(state: Arc<AppState>) {
     std::thread::spawn(move || {
         if let Err(e) = plugins::fetch_index(plugins::DEFAULT_INDEX_URL).and_then(|index| refile_novels(&state, &index)) {
@@ -2245,7 +2246,7 @@ fn catalog_after_restore(state: Arc<AppState>) {
     });
 }
 
-#[cfg(target_os = "android")]
+#[cfg(not(target_os = "ios"))]
 fn refile_novels(s: &AppState, index: &[IndexEntry]) -> anyhow::Result<()> {
     let changed = s.db.mark_novel_sources(index.iter().map(|e| e.source_id.as_str()))?;
     if changed > 0 {
