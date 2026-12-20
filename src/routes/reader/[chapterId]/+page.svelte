@@ -2,7 +2,7 @@
   import PullHint from "$lib/reader/PullHint.svelte";
   import { allowPageZoom, pageZoomed, resetPageZoom } from "$lib/reader/pageZoom";
   import { pullCommits, pullDistance } from "$lib/reader/chapterPull";
-  import { isAndroid, isMobile } from "$lib/platform";
+  import { isAndroid, isIOS, isMobile } from "$lib/platform";
   import * as haptics from "$lib/haptics";
   // The novel reader. Behaviour follows the Android reader's regression log
   // (Kizuna/docs/novel-reader-ui-notes.md); desktop-specific choices are noted inline.
@@ -121,10 +121,10 @@
     error = null;
     showChapterList = false;
     closeSearch();
-    // Android: the site request starts now, side by side with the lookups below, instead of
+    // Android and desktop: the site request starts now, side by side with the lookups below, instead of
     // after them (the novel lookup reads the whole chapter list). A chapter fetched ahead is
     // already here.
-    const early = isAndroid ? chapterText(id) : null;
+    const early = !isIOS ? chapterText(id) : null;
     early?.catch(() => {}); // handled where it's awaited; this only silences an early rejection
     try {
       const ch = await api.chapterGet(id);
@@ -182,12 +182,12 @@
     scheduleSave();
   }
 
-  // Android: halfway through a chapter, fetch the next one's text so moving on is instant. Not
+  // Android and desktop: halfway through a chapter, fetch the next one's text so moving on is instant. Not
   // earlier: a chapter that's only peeked at (hopping through chapters) shouldn't cost the site a
   // second request. A short chapter that fits the screen counts as read to the end.
   let prefetchedFrom = -1;
   function prefetchNextAtHalf() {
-    if (!isAndroid || !chapter || loading || error || !next || prefetchedFrom === chapter.id) return;
+    if (isIOS || !chapter || loading || error || !next || prefetchedFrom === chapter.id) return;
     if (progressPercent(firstVisible, paragraphs.length, atEnd) < 50) return;
     prefetchedFrom = chapter.id;
     prefetchChapterText(next.id);
