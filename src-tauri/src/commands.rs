@@ -1827,7 +1827,7 @@ pub async fn manga_browse(
         let t = std::time::Instant::now();
         let res = manga::browse(&s.manga, &source_id, &kind, page, query.as_deref().unwrap_or(""))?;
         let fetched_ms = t.elapsed().as_millis();
-        if cfg!(target_os = "android") && page == 1 && source_id != LOCAL_SOURCE_ID {
+        if cfg!(not(target_os = "ios")) && page == 1 && source_id != LOCAL_SOURCE_ID {
             warm_first_covers(&shared, &source_id, res.mangas.iter().filter_map(|m| m.thumbnail_url.clone()));
         }
         let listed: Vec<db::ListedItem> = res

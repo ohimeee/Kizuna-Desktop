@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { isAndroid, isMobile } from "$lib/platform";
+  import { isIOS, isMobile } from "$lib/platform";
   import { api } from "$lib/api";
   import { queueCover } from "$lib/coverQueue";
 
@@ -57,7 +57,7 @@
    *  fetched the cover, so a download never holds up the covers that are ready (images.rs). */
   let fetched = $state(false);
   let card = $state<HTMLElement>();
-  const viaApp = $derived(isAndroid && !!cover?.includes("kimg.localhost/i?s=") && cover.endsWith("&t=1"));
+  const viaApp = $derived(!isIOS && !!cover?.includes("kimg.localhost/i?s=") && cover.endsWith("&t=1"));
   // Virtualized grids reuse a card for another title: start over when the cover changes.
   let lastCover: string | null = null;
   $effect.pre(() => {
