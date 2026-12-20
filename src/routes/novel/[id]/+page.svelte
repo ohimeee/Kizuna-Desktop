@@ -263,9 +263,9 @@
     try {
       view = await api.novelGet(novelId);
       custom = await api.novelCustomGet(novelId).catch(() => null);
-      if (!view.novel.initialized || view.chapters.length === 0 || (isAndroid && localStorage.getItem(`chapters-partial:${novelId}`))) {
+      if (!view.novel.initialized || view.chapters.length === 0 || (!isIOS && localStorage.getItem(`chapters-partial:${novelId}`))) {
         // Manga: one request brings both (manga_refresh in commands.rs).
-        await (isAndroid && view.novel.kind !== "manga" ? firstLoad(novelId) : refresh());
+        await (!isIOS && view.novel.kind !== "manga" ? firstLoad(novelId) : refresh());
       }
     } catch (e) {
       error = errorText(e);
@@ -665,7 +665,7 @@
       <section class="chapters">
         <div class="ch-head">
           <span class="title-medium count">{view.chapters.length} {view.chapters.length === 1 ? "chapter" : "chapters"}</span>
-          {#if isAndroid && refreshing && view.chapters.length > 0}<div class="spinner small" title="Loading more chapters"></div>{/if}
+          {#if !isIOS && refreshing && view.chapters.length > 0}<div class="spinner small" title="Loading more chapters"></div>{/if}
           <span class="spacer"></span>
           <button class="chip" class:selected={anyFilter(prefs)} title="Filter, sort and display" onclick={() => (optsOpen = true)}>
             <Icon name="filter_list" size={18} />{anyFilter(prefs) ? "Filtered" : "Options"}
